@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="cloud-progress.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>دفتر الأخطاء | ADAM BAC DZ</title><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="portal-background.css?v=20261228-admin-purple-v3">
+</head><body><main class="wrap" id="m"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="portal.js"></script><script src="lessons-data.js"></script><script src="branch-subjects.js"></script><script src="study.js"></script><script src="kit.js"></script><script>
+kit(async({db,user,m})=>{
+abStudy.init(db,user.id);
+const branchKey=await window.AB_GET_STUDENT_BRANCH(db,user),subjects=window.AB_GET_STREAM_SUBJECTS(AB_SUBJECTS,branchKey);
+function draw(){const c=abStudy.get('checks'),list=[];
+subjects.forEach(s=>s.units.forEach((u,j)=>u.exercises.forEach(([q,a],i)=>{if(c[`${s.id}|${j}|${i}`]===0)list.push({s,j,i,u,q,a})})));
+m.innerHTML=`<h1>دفتر الأخطاء</h1><p>التمارين التي اخترت «أعيده لاحقاً» تُجمع هنا.</p><div class="list">${list.map((x,k)=>`<div class="card"><small>${x.s.name} • ${x.u.title}</small><p>${x.q}</p><details><summary>الحل</summary><p>${x.a}</p><button data-k="${k}">فهمته ✓</button></details></div>`).join('')||'<p>لا أخطاء مسجلة.</p>'}</div>`;
+m.onclick=async e=>{const x=list[e.target.dataset.k];if(x){await abStudy.mark(x.s.id,x.j,x.i,true,x.s.units.length);draw()}}}
+draw();
+});
+</script><script src="whatsapp.js" defer></script>
+</body></html>

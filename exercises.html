@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="cloud-progress.js"></script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101728">
+<title>التمارين التدريبية | ADAM BAC DZ</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="portal.css">
+<style>
+.ex-page{max-width:1160px;margin:0 auto;padding:28px 28px 96px;color:var(--ab-ink)}
+.ex-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px}
+.ex-head h1{font-size:32px;margin:0;line-height:1.4}
+.ex-head p{margin:5px 0 0;color:var(--ab-muted);font-size:14px}
+.ex-total{display:inline-flex;align-items:center;gap:8px;background:var(--ab-surface-2);border:1px solid var(--ab-line);padding:9px 13px;border-radius:999px;color:var(--ab-muted);font-size:12px;white-space:nowrap}
+.ex-subjects{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 24px}
+.ex-subject{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--ab-line);border-radius:999px;padding:8px 14px;background:var(--ab-surface);color:var(--ab-ink);font:700 13px 'AB Body',Tahoma,sans-serif;cursor:pointer;transition:.18s}
+.ex-subject .ex-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:11px;background:var(--ab-surface-2);color:var(--ex-accent,#8bbcff);font-size:17px}
+.ex-subject:hover{border-color:var(--ab-blue);transform:translateY(-1px)}
+.ex-subject.active{border:2px solid var(--ab-blue);padding:7px 13px;background:var(--ab-blue-soft);color:var(--ab-ink)}
+.ex-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:8px 0 15px}
+.ex-filters{display:flex;align-items:center;gap:4px;padding:5px;background:var(--ab-surface-2);border:1px solid var(--ab-line);border-radius:999px}
+.ex-filter{border:0;background:transparent;color:var(--ab-muted);border-radius:999px;padding:9px 15px;font:700 12px 'AB Body',Tahoma,sans-serif;cursor:pointer}
+.ex-filter.active{background:var(--ab-surface);color:var(--ab-ink);box-shadow:0 2px 9px #00000012}
+.ex-count{font-size:13px;color:var(--ab-muted)}
+.ex-units{display:grid;gap:14px}
+.ex-unit{border:1px solid var(--ab-line);border-radius:19px;background:var(--ab-surface);overflow:hidden}
+.ex-unit>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:88px;padding:16px 20px;cursor:pointer;background:var(--ab-surface);transition:background .18s}
+.ex-unit>summary::-webkit-details-marker{display:none}
+.ex-unit>summary:hover{background:var(--ab-surface-2)}
+.ex-unit-main{display:flex;align-items:center;gap:14px;min-width:0}
+.ex-unit-number{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--ab-surface-2);font-weight:900;font-size:16px}
+.ex-unit-text{min-width:0}
+.ex-unit-title{display:block;font-weight:900;font-size:16px;line-height:1.7}
+.ex-unit-progress{display:block;font-size:11px;color:var(--ab-muted);margin-top:2px}
+.ex-unit-side{display:flex;align-items:center;gap:15px;color:var(--ab-muted)}
+.ex-unit-chevron{font-size:22px;transition:transform .2s}
+.ex-unit[open] .ex-unit-chevron{transform:rotate(180deg)}
+.ex-unit-body{border-top:1px solid var(--ab-line);padding:14px;display:grid;gap:12px;background:var(--ab-bg)}
+.ex-exercise{background:var(--ab-surface);border:1px solid var(--ab-line);border-radius:16px;overflow:hidden}
+.ex-exercise-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--ab-line)}
+.ex-exercise-title{display:flex;align-items:center;gap:9px;font-weight:900;font-size:14px}
+.ex-level{border-radius:999px;padding:4px 10px;background:var(--ab-blue);color:#101728;font-size:11px;font-weight:900;white-space:nowrap}
+.ex-kind{font-size:11px;color:var(--ab-muted)}
+.ex-question-body{padding:18px 20px 16px;line-height:2.05;font-size:15px}
+.ex-question{font-weight:700;white-space:pre-line}
+.ex-hint{margin:12px 0 0;color:var(--ab-muted);font-size:12px}
+.ex-solution-wrap{margin-top:14px}
+.ex-show,.ex-mark{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:9px 15px;font:700 12px 'AB Body',Tahoma,sans-serif;cursor:pointer}
+.ex-show{background:transparent;color:var(--ab-ink);border:1px solid var(--ab-line)}
+.ex-show:hover{border-color:var(--ab-blue);color:var(--ab-blue)}
+.ex-answer{margin-top:13px;padding:15px 16px;border:1px solid var(--ab-line);border-radius:13px;background:var(--ab-surface-2);white-space:pre-line;line-height:2;font-size:14px}
+.ex-mark-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.ex-mark{flex:1;min-width:145px;border:1px solid var(--ab-line);background:var(--ab-surface);color:var(--ab-ink)}
+.ex-mark.good{background:var(--ab-green-soft);border-color:var(--ab-green);color:var(--ab-green)}
+.ex-mark.retry{background:#fff3df;border-color:#e9c77f;color:#8b641b}
+.ex-mark:disabled{opacity:.7;cursor:default}
+.ex-empty{border:1px dashed var(--ab-line);border-radius:16px;padding:30px;text-align:center;color:var(--ab-muted);background:var(--ab-surface)}
+.ex-no-items{padding:18px;text-align:center;color:var(--ab-muted);font-size:13px}
+.ex-progress{height:6px;background:var(--ab-surface-2);border-radius:99px;margin-top:10px;overflow:hidden}
+.ex-progress span{display:block;height:100%;background:var(--ab-green);border-radius:99px}
+
+.ex-full{background:var(--ab-surface);border:1px solid var(--ab-line);border-radius:18px;overflow:hidden}
+.ex-full-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px 18px;border-bottom:1px solid var(--ab-line)}
+.ex-full-title{font-size:16px;font-weight:900;line-height:1.8}
+.ex-full-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ab-muted);font-size:11px}
+.ex-full-level{display:inline-flex;align-items:center;padding:5px 11px;background:var(--ab-blue);color:#101728;border-radius:999px;font-weight:900}
+.ex-full-body{padding:18px 20px;line-height:2.05}
+.ex-situation{padding:12px 15px;border-right:3px solid var(--ab-blue);background:var(--ab-surface-2);border-radius:10px;margin-bottom:14px;color:var(--ab-ink)}
+.ex-docs{display:grid;gap:10px;margin:12px 0 18px}
+.ex-doc{padding:14px 15px;border:1px solid var(--ab-line);border-radius:12px;background:var(--ab-bg);line-height:2}
+.ex-doc-title{font-size:12px;font-weight:900;color:var(--ab-blue);margin-bottom:5px}
+.ex-doc p{margin:4px 0}
+.ex-doc table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+.ex-doc th,.ex-doc td{border:1px solid var(--ab-line);padding:7px 10px;text-align:center}
+.ex-doc th{background:var(--ab-surface-2);font-weight:900}
+.ex-parts-title{font-weight:900;margin:16px 0 8px}
+.ex-parts{display:grid;gap:10px}
+.ex-part{padding:12px 13px;border:1px solid var(--ab-line);border-radius:12px;background:var(--ab-surface);transition:border-color .18s,opacity .18s}
+.ex-part.highlight{border-color:var(--ab-gold,#e9b941);box-shadow:0 0 0 1px #e9b94122}
+.ex-part.dimmed{opacity:.82}
+.ex-part-top{display:flex;align-items:flex-start;gap:10px}
+.ex-part-num{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--ab-surface-2);color:var(--ab-gold,#e9b941);font-weight:900}
+.ex-part-question{font-weight:700;line-height:1.95;flex:1}
+.ex-part-tag{font-size:10px;color:var(--ab-muted);white-space:nowrap;margin-inline-start:auto}
+.ex-response{width:100%;min-height:58px;resize:vertical;margin-top:9px;padding:10px 12px;border:1px solid var(--ab-line);border-radius:10px;background:var(--ab-bg);color:var(--ab-ink);font:inherit;font-size:13px;line-height:1.8;box-sizing:border-box}
+.ex-response:focus{outline:2px solid var(--ab-blue);outline-offset:1px}
+.ex-solution-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:16px}
+.ex-solution-actions .ex-show{font-size:13px;padding:11px 18px;background:var(--ab-surface-2)}
+.ex-complete-solution{margin-top:14px;padding:16px;border:1px solid var(--ab-line);border-radius:13px;background:var(--ab-surface-2)}
+.ex-complete-solution[hidden]{display:none}
+.ex-solution-step{padding:10px 0;border-bottom:1px solid var(--ab-line);line-height:2}
+.ex-solution-step:last-child{border-bottom:0}
+.ex-solution-step strong{display:block;color:var(--ab-blue);margin-bottom:3px}
+.ex-group-mark{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.ex-group-mark .ex-mark{flex:1;min-width:180px;padding:11px 13px}
+.ex-group-status{font-size:12px;color:var(--ab-muted);margin-top:8px;min-height:20px}
+.ex-filter-help{font-size:11px;color:var(--ab-muted);margin:0 0 12px}
+@media(max-width:760px){.ex-full-body{padding:13px}.ex-full-head{padding:12px}.ex-full-title{font-size:14px}.ex-part{padding:10px}.ex-part-tag{display:none}.ex-group-mark .ex-mark{min-width:100%}}
+
+@media(max-width:760px){
+ .ex-page{padding:18px 13px 86px}
+ .ex-head{align-items:flex-start;flex-direction:column}
+ .ex-head h1{font-size:27px}
+ .ex-total{align-self:flex-start}
+ .ex-subjects{flex-wrap:nowrap;overflow-x:auto;padding-bottom:7px;scrollbar-width:thin}
+ .ex-subject{flex:none}
+ .ex-toolbar{align-items:flex-start;flex-direction:column}
+ .ex-filters{max-width:100%;overflow-x:auto}
+ .ex-filter{padding:8px 11px;white-space:nowrap}
+ .ex-unit>summary{padding:13px 12px;min-height:78px}
+ .ex-unit-number{width:38px;height:38px}
+ .ex-unit-title{font-size:14px}
+ .ex-unit-side{gap:7px}
+ .ex-unit-body{padding:9px}
+ .ex-question-body{padding:14px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.ex-subject,.ex-unit-chevron{transition:none}}
+</style>
+<link rel="stylesheet" href="portal-background.css?v=20261228-admin-purple-v3">
+</head>
+<body>
+<main class="ex-page" id="m">
+ <header class="ex-head">
+  <div><h1>التمارين</h1><p>اختر المادة، جرّب حل التمارين بنفسك، ثم قارن إجابتك بالحل المفصل.</p><small id="ex-branch-label" style="display:block;color:var(--ab-blue);font-weight:800;margin-top:6px"></small></div>
+  <span class="ex-total" id="ex-total">تمارين مع الحل المفصل</span>
+ </header>
+ <nav class="ex-subjects" id="ex-subjects" aria-label="اختيار المادة"></nav>
+ <div class="ex-toolbar">
+  <nav class="ex-filters" id="ex-filters" aria-label="تصفية التمارين">
+   <button type="button" class="ex-filter active" data-filter="all">الكل</button>
+   <button type="button" class="ex-filter" data-filter="warmup">تسخين</button>
+   <button type="button" class="ex-filter" data-filter="bac">بنمط الباك</button>
+   <button type="button" class="ex-filter" data-filter="challenge">للتميّز</button>
+  </nav>
+  <span class="ex-count" id="ex-count"></span>
+ </div>
+ <p class="ex-filter-help">تصفية المستوى تبرز الأسئلة المناسبة داخل التمرين الكامل دون حذف بقية الأسئلة أو السند.</p>
+ <section class="ex-units" id="ex-units" aria-live="polite"></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="portal.js"></script>
+<script src="lessons-data.js"></script>
+<script src="branch-subjects.js"></script>
+<script src="study.js"></script>
+<script src="kit.js"></script>
+<script>
+kit(async({db,user,m})=>{
+ if(!Array.isArray(window.AB_SUBJECTS)||!window.AB_SUBJECTS.length){m.innerHTML='<div class="ex-empty">تعذر تحميل بيانات التمارين. أعد تحميل الصفحة.</div>';return}
+ abStudy.init(db,user.id);
+ const branchKey=await window.AB_GET_STUDENT_BRANCH(db,user);
+ const stream=window.AB_STREAMS[branchKey]||window.AB_STREAMS.sci;
+ const allSubjects=window.AB_SUBJECTS||[];
+ const subjects=window.AB_GET_STREAM_SUBJECTS(allSubjects,branchKey);
+ const $=s=>m.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const params=new URLSearchParams(location.search);
+ let selected=Math.max(0,subjects.findIndex(s=>s.id===params.get('subject')));if(!params.get('subject')||selected<0)selected=0;
+ $('#ex-branch-label').textContent=`مواد شعبة ${stream.label}`;
+ let filter='all';
+ const checks=()=>abStudy.get('checks',{});
+ const drafts=()=>abStudy.get('exerciseDrafts',{});
+ const groupStates=()=>abStudy.get('exerciseGroupStatus',{});
+ const categoryLabel=c=>({warmup:'تسخين',bac:'بنمط الباك',challenge:'للتميّز'}[c]||'تطبيق');
+ const thirdLanguage=(()=>{try{return localStorage.getItem(`ab_third_language_${user.id}`)||''}catch{return ''}})();
+ const displaySubjectName=s=>s.id==='thirdlang'&&thirdLanguage?`اللغة ${thirdLanguage}`:s.name;
+ const norm=(ex)=>Array.isArray(ex)?{question:ex[0]??'',answer:ex[1]??''}:{question:ex?.question||ex?.title||'سؤال تطبيقي',answer:ex?.answer||ex?.solution||'لا يتوفر تصحيح موثّق لهذا السؤال بعد.'};
+ const countFor=s=>s.units.length;
+ const qKey=(sid,ui,pi)=>`${sid}|${ui}|${pi}`;
+ const synthesisPrompt=(s,u)=>{
+  if(s.id==='technology')return `حلل منظومة تقنية مرتبطة بـ«${u.title}»، وحدد عناصرها ووظائفها والعلاقات بين المعطيات.`;
+  if(s.id==='accounting')return `أنجز معالجة محاسبية منظمة مرتبطة بـ«${u.title}»، وعلّل اختيار الحسابات والقيود.`;
+  if(s.id==='economics')return `حلل وضعية اقتصادية مرتبطة بـ«${u.title}»، واستعمل المفاهيم والمؤشرات المناسبة.`;
+  if(s.id==='law')return `حلل وضعية قانونية مرتبطة بـ«${u.title}»، وحدد القاعدة القانونية والآثار المترتبة عنها.`;
+  if(s.id==='thirdlang')return `أنجز فهماً منظماً وإنتاجاً كتابياً قصيراً حول «${u.title}» باللغة الأجنبية التي تدرسها.`;
+  if(s.id==='sport')return `قدّم تحليلاً موجزاً حول «${u.title}» مع ربطه بالصحة والأداء الرياضي.`;
+  if(s.id==='math')return `حرّر خلاصة منهجية قصيرة تبيّن القواعد الأساسية والخطوات التي تعتمدها لحل تمرين حول «${u.title}».`;
+  if(s.id==='physics')return `قدّم استنتاجاً علمياً يربط بين المعطيات والقانون الفيزيائي أو الكيميائي المناسب في هذا المحور.`;
+  if(s.id==='svt')return `اكتب فقرة علمية موجزة تشرح فيها العلاقة بين المفاهيم الأساسية الواردة في هذا المحور.`;
+  if(s.id==='histgeo')return `اكتب فقرة تاريخية أو جغرافية منظمة توظّف فيها أهم المصطلحات والأفكار المرتبطة بهذا المحور.`;
+  if(s.id==='arabic')return `حرّر فقرة أدبية قصيرة تبرز خصائص هذا الاتجاه أو المحور، مستنداً إلى عناصر السند.`;
+  if(s.id==='french')return `Rédigez une courte synthèse organisée qui reprend les idées essentielles de cette unité.`;
+  if(s.id==='english')return `Write a short, organized paragraph presenting the main ideas of this unit.`;
+  if(s.id==='philosophy')return `صغ خلاصة فلسفية قصيرة تعرض الفكرة الأساسية وتوضح حجة تدعمها.`;
+  if(s.id==='islamic')return `استخلص قيمة أو مقصداً من هذا المحور، وبيّن أثره في سلوك الفرد والمجتمع.`;
+  return `استخلص أهم الأفكار في هذا المحور، ثم اربط بينها في فقرة قصيرة ومنظمة.`;
+ };
+ const synthesisAnswer=u=>(u.summary||[]).slice(0,2).join('\n\n')||`تتمحور الوحدة حول ${u.title}، ويجب توظيف المفاهيم الأساسية الواردة في الدرس عند الإجابة.`;
+ function buildExercise(s,u,ui){
+  // A complete source-based genetics exercise matching the requested multi-document style.
+  if(s.id==='svt'&&u.title==='تركيب البروتين'){
+   return {
+    title:'تمرين إدماجي: من المعلومة الوراثية إلى تركيب البروتين',
+    situation:'أثناء دراسة التعبير المورثي، نتابع انتقال المعلومة الوراثية من الـ ADN إلى ARNm ثم ترجمتها إلى سلسلة ببتيدية على مستوى الريبوزوم.',
+    docs:[
+     {title:'الوثيقة 1: جزء من السلسلة المستنسخة',html:`<p>لدينا جزء من السلسلة المستنسخة للـ ADN:</p><p dir="ltr" style="text-align:center;font-weight:900;letter-spacing:1px">3′ TAC AAA CCG GTA ATT 5′</p><p>جدول الرمازات المستعمل:</p><table><thead><tr><th>الرمازة</th><th>الحمض الأميني / الدلالة</th></tr></thead><tbody><tr><td dir="ltr">AUG</td><td>ميثيونين (Met) · بداية</td></tr><tr><td dir="ltr">UUU</td><td>فينيل ألانين (Phe)</td></tr><tr><td dir="ltr">GGC</td><td>غليسين (Gly)</td></tr><tr><td dir="ltr">CAU</td><td>هيستيدين (His)</td></tr><tr><td dir="ltr">UAA</td><td>رامزة توقف</td></tr></tbody></table>`},
+     {title:'الوثيقة 2: معطيات حول الترجمة',html:'<p>تتم قراءة الرامزات على ARNm في اتجاه <bdi dir="ltr">5′ → 3′</bdi>. يجلب كل ARNt الحمض الأميني الموافق لرامزته المضادة، ويساهم الريبوزوم في تثبيت ARNm وARNt وتشكيل الروابط الببتيدية.</p>'}
+    ],
+    parts:[
+     {question:'اكتب تسلسل الـ ARNm الموافق للسلسلة المستنسخة مع تحديد اتجاه القراءة.',answer:'تُطبّق قاعدة التكامل بين القواعد: A↔U وT↔A وC↔G وG↔C. إذن تسلسل ARNm هو: 5′ AUG UUU GGC CAU UAA 3′.',category:'warmup'},
+     {question:'استخرج تتابع الأحماض الأمينية الناتج عن ترجمة هذا الجزء.',answer:'نقرأ الرامزات بالتتابع: AUG = Met، ثم UUU = Phe، ثم GGC = Gly، ثم CAU = His. الرامزة UAA توقف الترجمة ولا تقابل حمضاً أمينياً. السلسلة هي: Met – Phe – Gly – His.',category:'bac'},
+     {question:'اكتب تسلسل السلسلة غير المستنسخة (السلسلة المرمِّزة) من الـ ADN مع الاتجاه.',answer:'السلسلة المرمِّزة مماثلة لتسلسل ARNm مع استبدال U بـ T، لذلك: 5′ ATG TTT GGC CAT TAA 3′.',category:'bac'},
+     {question:'حدد رامزة الانطلاق ورامزة التوقف، وبيّن دور كل منهما.',answer:'رامزة الانطلاق هي AUG، وتحدد بداية الترجمة وتشفّر للميثيونين. رامزة التوقف هي UAA، وتنهي عملية الترجمة ولا تشفّر لحمض أميني.',category:'challenge'},
+     {question:'احسب عدد الأحماض الأمينية في السلسلة الببتيدية الناتجة، مع التعليل.',answer:'عدد الأحماض الأمينية هو 4، لأن الرامزات الأربع الأولى AUG وUUU وGGC وCAU تشفّر لأربعة أحماض أمينية، بينما UAA رامزة توقف لا تضيف حمضاً أمينياً.',category:'challenge'}
+    ]
+   };
+  }
+  const old=(u.exercises||[]).map(norm);
+  const parts=[];
+  if(old[0])parts.push({...old[0],category:'warmup'});
+  if(old[1])parts.push({...old[1],category:'bac'});
+  parts.push({question:synthesisPrompt(s,u),answer:synthesisAnswer(u),category:'challenge'});
+  const summaries=(u.summary||[]).filter(Boolean);
+  const docs=[];
+  if(summaries[0])docs.push({title:'الوثيقة 1: معطيات أساسية حول المحور',text:summaries[0]});
+  if(summaries[1])docs.push({title:'الوثيقة 2: توضيحات ونتائج',text:summaries[1]});
+  return {
+   title:`تمرين إدماجي: ${u.title}`,
+   situation:`في إطار دراسة محور «${u.title}»، استعن بالوثائق والمعارف المكتسبة، ثم أجب عن الأسئلة الفرعية بترتيب مع توضيح خطواتك أو تعليلاتك.`,
+   docs,parts
+  };
+ }
+ function renderSubjects(){
+  $('#ex-subjects').innerHTML=subjects.map((s,i)=>`<button type="button" class="ex-subject ${i===selected?'active':''}" data-subject="${i}" style="--ex-accent:${s.id==='svt'?'#48d6b0':s.id==='physics'?'#4bc4dc':s.id==='math'?'#9b91f9':s.id==='arabic'?'#e6b85b':s.id==='french'?'#8fb7ff':s.id==='english'?'#bd8fe9':s.id==='histgeo'?'#ec956c':s.id==='islamic'?'#5ed2b5':s.id==='technology'?'#e3a05e':s.id==='accounting'?'#7dc4b2':s.id==='economics'?'#88a7df':s.id==='law'?'#d6a16c':s.id==='sport'?'#68caa2':'#ba8ae8'}"><span class="ex-icon">${esc(s.icon||'◈')}</span><span>${esc(displaySubjectName(s))}</span></button>`).join('');
+ }
+ function render(){
+  const s=subjects[selected],state=checks(),done=s.units.reduce((n,u,ui)=>n+((u.exercises||[]).length>0&&(u.exercises||[]).every((_,ei)=>state[qKey(s.id,ui,ei)]===1)?1:0),0);
+  const available=s.units.length;
+  $('#ex-total').textContent=`${available} تمارين إدماجية مع أسئلة فرعية وتصحيح مفصل`;
+  $('#ex-count').textContent=`${available} تمارين كاملة في ${displaySubjectName(s)} · أنهيت ${done} من ${available}`;
+  $('#ex-filters').querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
+  const openBefore=new Set([...$('#ex-units').querySelectorAll('details[open]')].map(d=>d.dataset.unit));
+  const html=s.units.map((u,ui)=>{
+   const ex=buildExercise(s,u,ui),old=u.exercises||[];
+   const success=old.length>0&&old.every((_,i)=>state[qKey(s.id,ui,i)]===1);
+   const groupState=groupStates()[qKey(s.id,ui,'group')]||'';
+   const categoryMatch=filter==='all'||ex.parts.some(p=>p.category===filter);
+   if(!categoryMatch)return '';
+   const docs=ex.docs.map((d,i)=>`<section class="ex-doc"><div class="ex-doc-title">${esc(d.title||`الوثيقة ${i+1}`)}</div>${d.html||`<p>${esc(d.text||'')}</p>`}</section>`).join('');
+   const parts=ex.parts.map((part,pi)=>{
+    const matches=filter==='all'||part.category===filter;
+    const draft=drafts()[qKey(s.id,ui,pi)]||'';
+    return `<article class="ex-part ${matches?'highlight':'dimmed'}"><div class="ex-part-top"><span class="ex-part-num">${pi+1}</span><div class="ex-part-question">${esc(part.question)}</div><span class="ex-part-tag">${categoryLabel(part.category)}</span></div><textarea class="ex-response" data-draft="${ui}|${pi}" placeholder="اكتب إجابتك هنا قبل إظهار التصحيح...">${esc(draft)}</textarea></article>`;
+   }).join('');
+   const solutions=ex.parts.map((part,pi)=>`<div class="ex-solution-step"><strong>إجابة السؤال ${pi+1} · ${categoryLabel(part.category)}</strong>${esc(part.answer).replace(/\r?\n/g,'<br>')}</div>`).join('');
+   const initialOpen=(params.has('unit')&&Number(params.get('unit'))===ui)||openBefore.has(String(ui));
+   return `<details class="ex-unit" data-unit="${ui}" ${initialOpen?'open':''}>
+    <summary><span class="ex-unit-main"><span class="ex-unit-number">${ui+1}</span><span class="ex-unit-text"><span class="ex-unit-title">${esc(u.title)}</span><span class="ex-unit-progress">${ex.parts.length} أسئلة فرعية · ${success?'أنهيت التمرين ✓':'تمرين إدماجي كامل'}</span></span></span><span class="ex-unit-side"><span class="ex-unit-chevron">⌄</span></span></summary>
+    <div class="ex-unit-body"><article class="ex-full">
+     <header class="ex-full-head"><div class="ex-full-title">${esc(ex.title)}</div><div class="ex-full-meta"><span class="ex-full-level">المستوى ${ui+1}</span><span>تمرين مع ${ex.parts.length} أسئلة فرعية</span><span>${success?'✓ تم الحل':groupState==='retry'?'يحتاج إلى مراجعة':'حاول قبل كشف التصحيح'}</span></div></header>
+     <div class="ex-full-body"><div class="ex-situation"><b>الوضعية:</b> ${esc(ex.situation)}</div>
+      ${docs?`<div class="ex-docs">${docs}</div>`:''}
+      <div class="ex-parts-title">المطلوب</div><div class="ex-parts">${parts}</div>
+      <p class="ex-hint">حاول حل الأسئلة أولاً في ورقتك أو في المساحات أعلاه، ثم أظهر التصحيح الكامل لمقارنة خطواتك.</p>
+      <div class="ex-solution-actions"><button type="button" class="ex-show" data-show-solution="${ui}">◉ أظهر الحل الكامل</button><span class="ex-kind">يشمل تصحيح جميع الأسئلة الفرعية</span></div>
+      <div class="ex-complete-solution" data-solution="${ui}" hidden><strong>التصحيح النموذجي المفصل</strong>${solutions}</div>
+      <div class="ex-group-mark" data-group-mark="${ui}" hidden><button type="button" class="ex-mark good" data-assess="${ui}|1">أنهيت التمرين بنجاح ✓</button><button type="button" class="ex-mark retry" data-assess="${ui}|0">أعيده لاحقاً ↻</button></div>
+      <div class="ex-group-status" data-group-status="${ui}" role="status">${success?'تم تسجيل نجاحك في هذا التمرين.':groupState==='retry'?'أُضيفت أسئلة هذا التمرين إلى بنك المراجعة.':''}</div>
+     </div></article></div></details>`;
+  }).join('');
+  $('#ex-units').innerHTML=html||`<div class="ex-empty">لا توجد تمارين ضمن هذا التصنيف.</div>`;
+  if(params.has('unit')){const d=$(`#ex-units details[data-unit="${Number(params.get('unit'))}"]`);if(d)setTimeout(()=>d.scrollIntoView({block:'start',behavior:'smooth'}),80);}
+ }
+ $('#ex-subjects').addEventListener('click',e=>{
+  const b=e.target.closest('[data-subject]');if(!b)return;
+  selected=Number(b.dataset.subject);params.delete('unit');history.replaceState(null,'',location.pathname+`?subject=${subjects[selected].id}`);renderSubjects();render();
+ });
+ $('#ex-filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;render()});
+ $('#ex-units').addEventListener('input',e=>{
+  const field=e.target.closest('[data-draft]');if(!field)return;
+  const [ui,pi]=field.dataset.draft.split('|').map(Number),all=drafts();all[qKey(subjects[selected].id,ui,pi)]=field.value;abStudy.set('exerciseDrafts',all);
+ });
+ $('#ex-units').addEventListener('click',async e=>{
+  const show=e.target.closest('[data-show-solution]');
+  if(show){const ui=Number(show.dataset.showSolution),box=$(`[data-solution="${ui}"]`),marks=$(`[data-group-mark="${ui}"]`);box.hidden=!box.hidden;marks.hidden=box.hidden;show.textContent=box.hidden?'◉ أظهر الحل الكامل':'إخفاء الحل الكامل';return;}
+  const assess=e.target.closest('[data-assess]');
+  if(assess){
+   const [ui,ok]=assess.dataset.assess.split('|').map(Number),s=subjects[selected],u=s.units[ui];
+   const buttons=$(`[data-group-mark="${ui}"]`).querySelectorAll('button');buttons.forEach(b=>{b.disabled=true});
+   const status=$(`[data-group-status="${ui}"]`);status.textContent='جارٍ حفظ تقييم التمرين...';
+   let allSaved=true;
+   for(let i=0;i<(u.exercises||[]).length;i++){const saved=await abStudy.mark(s.id,ui,i,!!ok,s.units.length);if(!saved)allSaved=false;}
+   const gs=groupStates();gs[qKey(s.id,ui,'group')]=ok?'success':'retry';abStudy.set('exerciseGroupStatus',gs);
+   buttons.forEach(b=>{b.disabled=false});render();
+  }
+ });
+ renderSubjects();render();
+});
+</script>
+<script src="whatsapp.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+إعداد رفع الصورة الشخصية في ADAM BAC DZ — الطريقة الصحيحة دون تعديل ملكية storage.objects
+
+سبب الخطأ السابق:
+ظهر 42501 لأن دور قاعدة البيانات المستخدم لا يملك جدول storage.objects. لذلك لا تستخدم أوامر GRANT أو ALTER TABLE على هذا الجدول. لا حاجة إلى تغيير ملكية الجدول.
+
+1) إنشاء مساحة الصور
+- افتح Supabase Dashboard ثم Storage ثم New bucket.
+- الاسم / Bucket name: student-avatars
+- فعّل Public bucket (صور التلميذ ستُعرض عبر رابط عام لمن يملك الرابط).
+- الحد الأقصى لحجم الملف: 3 MB.
+- أنواع الملفات المسموحة: image/jpeg و image/png و image/webp.
+- اضغط Create bucket.
+
+2) إضافة السياسات من واجهة Storage
+- من Storage افتح Policies.
+- في قسم OBJECTS اضغط Add Policies.
+- اختر Custom policy / محرر SQL، ثم أنشئ السياسات التالية واحدة تلو الأخرى.
+
+سياسة الرفع — INSERT (ضرورية):
+create policy "adam_avatar_upload_own_folder_v5"
+on storage.objects
+for insert
+to authenticated
+with check (
+  bucket_id = 'student-avatars'
+  and (storage.foldername(name))[1] = (select auth.uid()::text)
+);
+
+سياسة قراءة ملفات المالك — SELECT (مطلوبة أيضاً حتى يمكن حذف الصورة القديمة بأمان):
+create policy "adam_avatar_select_own_folder_v5"
+on storage.objects
+for select
+to authenticated
+using (
+  bucket_id = 'student-avatars'
+  and (storage.foldername(name))[1] = (select auth.uid()::text)
+);
+
+سياسة حذف الصورة القديمة — DELETE:
+create policy "adam_avatar_delete_own_folder_v5"
+on storage.objects
+for delete
+to authenticated
+using (
+  bucket_id = 'student-avatars'
+  and (storage.foldername(name))[1] = (select auth.uid()::text)
+);
+
+ملاحظة أمنية:
+- هذه السياسات تقيد الرفع والقراءة وإزالة الملفات بمجلد المستخدم نفسه، واسمه UUID الحساب.
+- لا تضف سياسة عامة تسمح لكل authenticated برفع الصور في كل المجلدات.
+- لا تحتاج إلى SELECT عام؛ مساحة bucket العامة تخدم روابط الصور العامة دون سياسة تنزيل عامة.
+- رفع الصورة الجديدة يستخدم مساراً جديداً ولا يستبدل ملفاً موجوداً.
+
+لا تشغّل fix-student-avatar-storage.sql القديم، ولا تشغّل أوامر GRANT أو ALTER TABLE على storage.objects. تمت إزالة هذه الأوامر من نسخة المشروع الجديدة.

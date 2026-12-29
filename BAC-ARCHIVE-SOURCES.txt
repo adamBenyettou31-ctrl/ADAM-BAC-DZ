@@ -1,0 +1,35 @@
+ADAM BAC DZ — مصادر صفحة مواضيع البكالوريا
+
+1) BacPilot — صفحات مادة/سنة لشعبة العلوم التجريبية (2015–2026)
+   النمط: https://bacpilot.com/bac/exams/{year}/sciences-experimentales/{subject-slug}
+   توفر الصفحة روابط منفصلة للموضوع PDF والتصحيح PDF عندما يكون التصحيح متاحاً.
+   أمثلة متحققة:
+   - الرياضيات 2026: https://bacpilot.com/bac/exams/2026/sciences-experimentales/math
+   - علوم الطبيعة والحياة 2026: https://bacpilot.com/bac/exams/2026/sciences-experimentales/natural-sciences
+   - العلوم الفيزيائية 2026: https://bacpilot.com/bac/exams/2026/sciences-experimentales/physics
+   - اللغة العربية 2026: https://bacpilot.com/bac/exams/2026/sciences-experimentales/arabic
+   - الفرنسية 2026: https://bacpilot.com/bac/exams/2026/sciences-experimentales/french
+   - الإنجليزية 2026: https://bacpilot.com/bac/exams/2026/sciences-experimentales/english
+   - التاريخ والجغرافيا 2026: https://bacpilot.com/bac/exams/2026/sciences-experimentales/history-geography
+   - الفلسفة 2026: https://bacpilot.com/bac/exams/2026/sciences-experimentales/philosophy
+   - العلوم الإسلامية 2026: https://bacpilot.com/bac/exams/2026/sciences-experimentales/islamic-sciences
+
+2) EXAMS DZ — أرشيف بحسب السنة، يشمل 2008–2026
+   النمط: https://examsdz.dziriapps.com/ar/explore/bac/{year}
+   يستخدم للفهرسة واختيار المادة عندما لا تتوفر صفحة مادة/سنة مباشرة في الواجهة.
+   أمثلة متحققة:
+   - 2008: https://examsdz.dziriapps.com/ar/explore/bac/2008
+   - 2024: https://examsdz.dziriapps.com/ar/explore/bac/2024
+   - 2026: https://examsdz.dziriapps.com/ar/explore/bac/2026/se
+
+3) Bac Algérie — أرشيف تصحيحات شعبة العلوم التجريبية للسنوات الأقدم
+   النمط: https://bac-algerie.net/bac{year}_Sciences-experimentales.html
+   يعرض صفحة أرشيف وقد يحتوي ملف PDF موحداً؛ لا يفترض التطبيق أن كل مادة لها ملف تصحيح مستقل في هذا المصدر.
+   أمثلة متحققة:
+   - 2008: https://bac-algerie.net/bac2008_Sciences-experimentales.html
+   - 2014: https://bac-algerie.net/bac2014_Sciences-experimentales.html
+
+ملاحظات:
+- صفحة المصدر الخارجية هي المرجع النهائي لتوفر الملف؛ بعض المواد أو الدورات قد لا يتوفر لها تصحيح.
+- ملفات 2026 المباشرة للموضوع في bac.html تستخدم روابط PDF من EXAMS DZ.
+- البيانات المحفوظة والنتائج تظل ضمن مفاتيح saved وsolved المخزنة محلياً لكل حساب على المتصفح، ولا تحتاج تغيير قاعدة البيانات.

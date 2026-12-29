@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="cloud-progress.js"></script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#12845a">
+  <title>العلوم الفيزيائية | ADAM BAC DZ</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .physics-wrap{width:min(1120px,calc(100% - 32px));margin:34px auto 70px}
+    .physics-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}
+    .back-link{color:var(--green2);text-decoration:none;font-weight:800}
+    .physics-hero{background:linear-gradient(120deg,#0b6846,#159666);color:#fff;border-radius:24px;padding:28px;margin-bottom:22px}
+    .physics-hero h1{margin:0 0 8px;font-size:clamp(25px,4vw,35px)}
+    .physics-hero p{margin:0;color:#d9f3e5;line-height:1.8}
+    .physics-branch{margin-top:14px;color:#e5fff0;font-size:13px}
+    .physics-notice{background:var(--mint);color:var(--green2);border-radius:12px;padding:13px 16px;margin:0 0 20px;font-size:13px;line-height:1.8}
+    .physics-title{font-size:22px;margin:24px 0 14px}
+    .unit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+    .unit-card{border:1px solid var(--line);background:var(--ab-surface);border-radius:16px;padding:17px;text-align:right;font:inherit;cursor:pointer;color:inherit;transition:border-color .2s,transform .2s;min-height:130px;box-shadow:0 8px 26px #164b2c08}
+    html[dir="ltr"] .unit-card{text-align:left}
+    .unit-card:hover,.unit-card.active{border-color:var(--green);transform:translateY(-2px)}
+    .unit-number{display:inline-grid;place-items:center;width:31px;height:31px;border-radius:9px;background:var(--mint);color:var(--green2);font-weight:900;margin-bottom:10px}
+    .unit-card strong{display:block;line-height:1.6}.unit-card small{display:block;color:var(--muted);margin-top:5px;line-height:1.6}
+    .unit-panel{margin-top:20px;background:var(--ab-surface);border:1px solid var(--line);border-radius:19px;padding:24px;min-height:180px}
+    .unit-panel h2{margin:0 0 9px;font-size:22px}.unit-panel h3{font-size:18px;margin:20px 0 8px}
+    .unit-panel h4{margin:20px 0 8px;font-size:17px;color:var(--green2)}
+    .unit-panel p,.unit-panel li{line-height:1.95;color:var(--text,var(--ab-ink))}
+    .unit-panel ul{padding-inline-start:22px}
+    .formula{direction:ltr;text-align:center;background:var(--ab-surface-2);border:1px solid var(--ab-line);border-radius:12px;padding:13px;margin:12px 0;font-size:17px;font-weight:800;color:#126344;overflow-wrap:anywhere;white-space:pre-line}
+    .example-box{background:var(--ab-surface-2);border-inline-start:4px solid var(--green);border-radius:12px;padding:14px 17px;margin:14px 0}
+    .answer-toggle{border:0;background:transparent;color:var(--green2);font:inherit;font-weight:800;cursor:pointer;padding:5px 0;text-decoration:underline}
+    .answer{margin-top:8px;padding:12px 15px;background:var(--ab-surface-2);border-radius:10px;line-height:1.9;white-space:pre-line}
+    .video-section{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+    .video-section>h4{margin:0 0 14px;font-size:19px;color:var(--green2)}
+    .video-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+    .video-item{background:var(--ab-surface-2);border:1px solid var(--line);border-radius:15px;padding:14px;min-width:0}
+    .video-item h5{font-size:15px;line-height:1.7;margin:0 0 5px}
+    .video-meta{font-size:12px;color:var(--muted);margin:0 0 11px}
+    .video-frame{position:relative;width:100%;aspect-ratio:16/9;background:#102b20;border-radius:11px;overflow:hidden}
+    .video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+    .video-open{display:inline-flex;margin-top:10px;color:var(--green2);font-weight:800;font-size:13px;text-decoration:none}
+    .video-open:hover{text-decoration:underline}
+    .video-note{font-size:12px;color:var(--muted);line-height:1.8;margin:12px 0 0}
+    .source-note{font-size:12px;color:var(--muted);margin-top:22px;line-height:1.8}
+    .source-note a{color:var(--green2)}
+    .loading{min-height:60vh;display:grid;place-items:center;color:var(--green);font-weight:800}
+    .loading[hidden]{display:none!important}
+    @media(max-width:850px){.unit-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:520px){.physics-wrap{margin-top:22px}.physics-top{align-items:flex-start;flex-wrap:wrap}.physics-hero{padding:22px}.unit-grid{grid-template-columns:1fr}.unit-panel{padding:18px}}
+  
+    .video-summary{background:var(--ab-surface-2);border:1px solid var(--ab-line);border-radius:14px;padding:16px;margin:14px 0;color:var(--ab-ink)}.video-summary strong{display:block;margin-bottom:8px;color:#08794f}.video-summary ul{margin:0;padding-inline-start:22px}.video-summary li{margin:6px 0;line-height:1.8}
+    </style>
+<link rel="stylesheet" href="portal.css">
+<link rel="stylesheet" href="portal-background.css?v=20261228-admin-purple-v3">
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="index.html"><span class="logo">AB</span><span>ADAM BAC DZ<small>APPRENDS • PROGRESSE • RÉUSSIS</small></span></a>
+      <div class="nav-actions">
+        <button class="lang" id="physicsLang" type="button">FR</button>
+        <button class="auth-trigger" id="signOut" type="button">تسجيل الخروج</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="loading" class="loading">جارٍ التحقق من حسابك...</div>
+
+  <main id="physicsMain" class="physics-wrap" hidden>
+    <div class="physics-top">
+      <a class="back-link" href="lessons.html" data-ar="← العودة إلى مكتبة الدروس" data-fr="← Retour à la bibliothèque">← العودة إلى مكتبة الدروس</a>
+      <a class="back-link" href="dashboard.html" data-ar="مساحة التلميذ" data-fr="Espace élève">مساحة التلميذ</a>
+    </div>
+
+    <section class="physics-hero">
+      <h1 data-ar="العلوم الفيزيائية — السنة الثالثة ثانوي" data-fr="Sciences physiques — 3e année secondaire">العلوم الفيزيائية — السنة الثالثة ثانوي</h1>
+      <p data-ar="شعبة العلوم التجريبية. اختر وحدة لعرض المفاهيم والقوانين والأمثلة والتمارين المصححة." data-fr="Filière Sciences expérimentales. Choisis une unité pour consulter les notions, lois, exemples et exercices corrigés.">شعبة العلوم التجريبية. اختر وحدة لعرض المفاهيم والقوانين والأمثلة والتمارين المصححة.</p>
+      <div class="physics-branch"><span data-ar="الشعبة: " data-fr="Filière : ">الشعبة: </span><strong id="studentBranch">—</strong></div>
+    </section>
+
+    <div class="physics-notice" data-ar="هذه المكتبة مراجعة تعليمية منظمة حول وحدات البرنامج المتداولة للسنة الثالثة ثانوي. اتبع ترتيب أستاذك وآخر التدرجات الرسمية عند اختلاف التوزيع السنوي." data-fr="Cette bibliothèque est une ressource de révision organisée autour des unités du programme de 3e année secondaire. En cas de différence de progression, suis ton enseignant et les dernières progressions officielles.">هذه المكتبة مراجعة تعليمية منظمة حول وحدات البرنامج المتداولة للسنة الثالثة ثانوي. اتبع ترتيب أستاذك وآخر التدرجات الرسمية عند اختلاف التوزيع السنوي.</div>
+
+    <h2 class="physics-title" data-ar="وحدات البرنامج" data-fr="Unités du programme">وحدات البرنامج</h2>
+    <section class="unit-grid" id="unitGrid"></section>
+    <section class="unit-panel" id="unitPanel" aria-live="polite">
+      <h2 data-ar="اختر الوحدة الأولى للبدء" data-fr="Choisis la première unité pour commencer">اختر الوحدة الأولى للبدء</h2>
+      <p data-ar="ستظهر هنا الدروس والقوانين والتمارين." data-fr="Les cours, formules et exercices apparaîtront ici.">ستظهر هنا الدروس والقوانين والتمارين.</p>
+    </section>
+
+    <p class="source-note">
+      <span data-ar="مراجع الفيديو: قناة الأستاذ نور الدين في العلوم الفيزيائية، والأستاذ عبدو رضوان في العلوم الفيزيائية. روابط البحث تُستخدم عندما لا يتوفر فيديو محدد تم التحقق منه." data-fr="Sources vidéo : chaîne de l’enseignant Noureddine en sciences physiques et chaîne du professeur Abdou Ridwane. Des liens de recherche sont proposés lorsqu’une vidéo précise n’a pas pu être vérifiée.">مراجع الفيديو: قناة الأستاذ نور الدين في العلوم الفيزيائية، والأستاذ عبدو رضوان في العلوم الفيزيائية. روابط البحث تُستخدم عندما لا يتوفر فيديو محدد تم التحقق منه.</span>
+      <br><a href="https://www.youtube.com/channel/UCZ8wN6KWyhA31JvGQh01NGg" target="_blank" rel="noopener">قناة الأستاذ نور الدين في العلوم الفيزيائية</a>
+      <span> · </span><a href="https://www.youtube.com/watch?v=XqmYaWxRbhM" target="_blank" rel="noopener">مراجعة البرنامج مع الأستاذ عبدو رضوان</a>
+    </p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script>
+    let client;
+    let language = 'ar';
+    let activeUnit = 'kinetics';
+    const loading = document.getElementById('loading');
+    const physicsMain = document.getElementById('physicsMain');
+
+    const units = [
+      {id:'kinetics',ar:'المتابعة الزمنية لتحول كيميائي',fr:'Suivi temporel d’une transformation chimique',subAr:'تقدم التفاعل، السرعة، زمن نصف التفاعل وطرق المتابعة',subFr:'Avancement, vitesse, temps de demi-réaction et méthodes de suivi'},
+      {id:'mechanics',ar:'تطور جملة ميكانيكية',fr:'Évolution d’un système mécanique',subAr:'قوانين نيوتن، السقوط والحركة في مجال الثقالة',subFr:'Lois de Newton, chute et mouvement dans le champ de pesanteur'},
+      {id:'electricity',ar:'دراسة الظواهر الكهربائية',fr:'Étude des phénomènes électriques',subAr:'ثنائي القطب RC وRL والاستجابات الزمنية',subFr:'Dipôles RC et RL et régimes transitoires'},
+      {id:'equilibrium',ar:'تطور جملة كيميائية نحو حالة التوازن',fr:'Évolution d’un système chimique vers l’équilibre',subAr:'التفاعل العكوس، خارج التفاعل وثابت التوازن',subFr:'Réactions réversibles, quotient et constante d’équilibre'},
+      {id:'nuclear',ar:'التحولات النووية',fr:'Transformations nucléaires',subAr:'النشاط الإشعاعي، قانون التناقص وزمن نصف العمر',subFr:'Radioactivité, loi de décroissance et demi-vie'},
+      {id:'ester',ar:'الأسترة',fr:'Estérification',subAr:'تفاعل الحمض والكحول، التوازن والمردود',subFr:'Réaction acide-alcool, équilibre et rendement'}
+    ];
+
+    const lessonData = {
+      kinetics: {
+        blocks:[
+          {hAr:'1. تقدم التفاعل ومتابعته',hFr:'1. Avancement et suivi',pAr:['نصف تفاعل كيميائي بمعادلة موزونة، ونرمز لتقدم التفاعل عند اللحظة t بالرمز x(t). يتغير التقدم من الصفر إلى قيمة نهائية x_f.','يمكن متابعة تحول كيميائي بقياس كمية أو تركيز نوع كيميائي، أو بقياس الضغط أو الناقلية أو الامتصاصية بحسب طبيعة المزيج.'],pFr:['On décrit la transformation par une équation équilibrée et on note x(t) son avancement à l’instant t. Il évolue de zéro jusqu’à sa valeur finale x_f.','On peut suivre la transformation par une mesure de concentration, de pression, de conductivité ou d’absorbance selon le système.'],formula:'n_i(t)=n_i(0)+ν_i x(t)'},
+          {hAr:'2. سرعة التفاعل وزمن نصف التفاعل',hFr:'2. Vitesse et temps de demi-réaction',pAr:['السرعة الحجمية للتفاعل هي مشتقة التقدم بالنسبة للزمن مقسومة على حجم المزيج إذا كان الحجم ثابتاً.','زمن نصف التفاعل t₁/₂ هو المدة اللازمة ليبلغ التقدم نصف قيمته النهائية.'],pFr:['La vitesse volumique est la dérivée de l’avancement par rapport au temps, divisée par le volume lorsque celui-ci est constant.','Le temps de demi-réaction t₁/₂ est la durée nécessaire pour atteindre la moitié de l’avancement final.'],formula:'v(t)= (1/V) · dx/dt        ;        x(t₁/₂)=x_f/2'},
+          {hAr:'3. العوامل الحركية',hFr:'3. Facteurs cinétiques',pAr:['ترتبط سرعة التفاعل بدرجة الحرارة والتركيز وطبيعة المتفاعلات ومساحة سطح التلامس في حالة المواد الصلبة.','المحفّز يسرّع الوصول إلى الحالة النهائية، لكنه لا يغيّر تركيب التوازن النهائي في تفاعل عكوس.'],pFr:['La vitesse dépend notamment de la température, des concentrations, de la nature des réactifs et de la surface de contact des solides.','Un catalyseur accélère l’établissement de l’état final sans modifier la composition de l’équilibre d’une réaction réversible.'],formula:'T ↑  ⇒ généralement v ↑'}
+        ],
+        exAr:'في مزيج حجمه 0.50 L، ارتفع تقدم التفاعل من 0 إلى 0.010 mol خلال 100 s. احسب السرعة الحجمية المتوسطة خلال هذه المدة.',
+        exFr:'Dans un mélange de 0,50 L, l’avancement passe de 0 à 0,010 mol en 100 s. Calcule la vitesse volumique moyenne.',
+        solAr:'v̄ = Δx/(V·Δt) = 0.010/(0.50×100) = 2.0×10⁻⁴ mol·L⁻¹·s⁻¹.',
+        solFr:'v̄ = Δx/(V·Δt) = 0,010/(0,50×100) = 2,0×10⁻⁴ mol·L⁻¹·s⁻¹.',
+        exerciseAr:'إذا كان التقدم النهائي x_f=0.040 mol، فما قيمة التقدم عند زمن نصف التفاعل؟',
+        exerciseFr:'Si l’avancement final vaut x_f=0,040 mol, quelle est sa valeur au temps de demi-réaction ?',
+        answerAr:'x(t₁/₂)=x_f/2=0.020 mol.',answerFr:'x(t₁/₂)=x_f/2=0,020 mol.',
+        videos:[
+          {id:'XqmYaWxRbhM',start:108,titleAr:'الوحدة الأولى: المتابعة الزمنية — مراجعة شاملة مع الأستاذ عبدو رضوان',titleFr:'Unité 1 : suivi temporel — révision complète avec Abdou Ridwane',teacher:'الأستاذ عبدو رضوان',channelUrl:'https://www.youtube.com/watch?v=XqmYaWxRbhM'},
+          {searchUrl:'https://www.youtube.com/results?search_query=%D8%A7%D9%84%D8%A3%D8%B3%D8%AA%D8%A7%D8%B0+%D9%86%D9%88%D8%B1%D8%A7%D9%84%D8%AF%D9%8A%D9%86+%D8%A7%D9%84%D8%B9%D9%84%D9%88%D9%85+%D8%A7%D9%84%D9%81%D9%8A%D8%B2%D9%8A%D8%A7%D8%A6%D9%8A%D8%A9+%D8%A7%D9%84%D9%85%D8%AA%D8%A7%D8%A8%D8%B9%D8%A9+%D8%A7%D9%84%D8%B2%D9%85%D9%86%D9%8A%D8%A9',titleAr:'ابحث عن درس المتابعة الزمنية في قناة الأستاذ نور الدين',titleFr:'Rechercher le suivi temporel sur la chaîne de Noureddine',teacher:'الأستاذ نور الدين — العلوم الفيزيائية',channelUrl:'https://www.youtube.com/channel/UCZ8wN6KWyhA31JvGQh01NGg'}
+        ]
+      },
+      mechanics: {
+        blocks:[
+          {hAr:'1. القانون الثاني لنيوتن',hFr:'1. Deuxième loi de Newton',pAr:['في مرجع غاليلي، محصلة القوى الخارجية المؤثرة على جسم تساوي جداء كتلته في تسارع مركز عطالته.','نختار الجملة والمرجع والمحاور أولاً، ثم نمثل القوى ونكتب الإسقاطات على المحاور المناسبة.'],pFr:['Dans un référentiel galiléen, la somme des forces extérieures est égale au produit de la masse par l’accélération du centre d’inertie.','On définit le système, le référentiel et les axes, puis on représente les forces et on projette la relation sur les axes.'],formula:'ΣF⃗_ext = m a⃗'},
+          {hAr:'2. الحركة في مجال الثقالة',hFr:'2. Mouvement dans le champ de pesanteur',pAr:['بالقرب من سطح الأرض ونهمل مقاومة الهواء، يكون تسارع الجسم ثابتاً وموجهاً نحو الأسفل وقيمته g.','في قذف مائل بسرعة ابتدائية v₀ وبزاوية α، تكون الحركة أفقياً منتظمة وعمودياً متغيرة بانتظام.'],pFr:['Près de la surface terrestre et en négligeant l’air, l’accélération est constante, verticale vers le bas et de valeur g.','Pour un projectile lancé à v₀ sous l’angle α, le mouvement est uniforme horizontalement et uniformément varié verticalement.'],formula:'x(t)=v₀ cos(α)t\ny(t)=v₀ sin(α)t − ½gt²'},
+          {hAr:'3. الطاقة الميكانيكية',hFr:'3. Énergie mécanique',pAr:['الطاقة الميكانيكية هي مجموع الطاقة الحركية وطاقة الوضع.','إذا لم تؤثر قوى غير محافظة مثل الاحتكاك، تبقى الطاقة الميكانيكية ثابتة.'],pFr:['L’énergie mécanique est la somme de l’énergie cinétique et de l’énergie potentielle.','En l’absence de forces non conservatives, comme les frottements, l’énergie mécanique se conserve.'],formula:'E_m = E_c + E_p\nE_c=½mv²'}
+        ],
+        exAr:'قُذف جسم بسرعة v₀=20 m/s بزاوية 30° مع الأفق. احسب المركبة الأفقية للسرعة، بافتراض cos30°≈0.866.',
+        exFr:'Un projectile est lancé à v₀=20 m/s sous un angle de 30°. Calcule la composante horizontale, avec cos30°≈0,866.',
+        solAr:'v₀x = v₀ cos30° = 20×0.866 = 17.32 m/s.',solFr:'v₀x = v₀ cos30° = 20×0,866 = 17,32 m/s.',
+        exerciseAr:'إذا كانت كتلة جسم 2 kg وسرعته 3 m/s، احسب طاقته الحركية.',exerciseFr:'Un corps de masse 2 kg se déplace à 3 m/s. Calcule son énergie cinétique.',
+        answerAr:'E_c=½×2×3²=9 J.',answerFr:'E_c=½×2×3²=9 J.',
+        videos:[
+          {id:'XqmYaWxRbhM',start:4511,titleAr:'الوحدة الثانية: الميكانيك — مراجعة شاملة مع الأستاذ عبدو رضوان',titleFr:'Unité 2 : mécanique — révision complète avec Abdou Ridwane',teacher:'الأستاذ عبدو رضوان',channelUrl:'https://www.youtube.com/watch?v=XqmYaWxRbhM'},
+          {searchUrl:'https://www.youtube.com/results?search_query=%D8%A7%D9%84%D8%A3%D8%B3%D8%AA%D8%A7%D8%B0+%D9%86%D9%88%D8%B1%D8%A7%D9%84%D8%AF%D9%8A%D9%86+%D8%A7%D9%84%D8%B9%D9%84%D9%88%D9%85+%D8%A7%D9%84%D9%81%D9%8A%D8%B2%D9%8A%D8%A7%D8%A6%D9%8A%D8%A9+%D8%A7%D9%84%D9%85%D9%8A%D9%83%D8%A7%D9%86%D9%8A%D9%83+3AS',titleAr:'ابحث عن دروس الميكانيك في قناة الأستاذ نور الدين',titleFr:'Rechercher la mécanique sur la chaîne de Noureddine',teacher:'الأستاذ نور الدين — العلوم الفيزيائية',channelUrl:'https://www.youtube.com/channel/UCZ8wN6KWyhA31JvGQh01NGg'}
+        ]
+      },
+      electricity: {
+        blocks:[
+          {hAr:'1. شحن مكثفة في دارة RC',hFr:'1. Charge d’un condensateur dans un circuit RC',pAr:['عند وصل مكثفة غير مشحونة بمولد توتر مستمر عبر مقاومة، يزداد توترها تدريجياً حتى يقترب من توتر المولد.','ثابت الزمن τ يحدد سرعة النظام، وعند t=τ يبلغ توتر المكثفة نحو 63% من قيمته النهائية.'],pFr:['Lorsqu’un condensateur initialement déchargé est relié à un générateur à travers une résistance, sa tension augmente progressivement.','La constante de temps τ caractérise la rapidité ; à t=τ, la tension atteint environ 63 % de sa valeur finale.'],formula:'τ = R C\nu_C(t)=E(1−e^(−t/RC))'},
+          {hAr:'2. تفريغ المكثفة',hFr:'2. Décharge du condensateur',pAr:['عند تفريغ المكثفة في مقاومة، يتناقص توترها والتيار وفق دالة أسية.','بعد عدة ثوابت زمنية يصبح التوتر قريباً جداً من الصفر.'],pFr:['Lors de la décharge dans une résistance, la tension du condensateur et le courant décroissent de façon exponentielle.','Après plusieurs constantes de temps, la tension devient très proche de zéro.'],formula:'u_C(t)=U₀ e^(−t/RC)'},
+          {hAr:'3. دارة RL',hFr:'3. Circuit RL',pAr:['في دارة تحتوي مقاومة ووشيعة مثالية، لا يتغير التيار آنياً بسبب التحريض الذاتي.','ثابت الزمن الكهربائي للدارة RL هو نسبة التحريض L إلى المقاومة R.'],pFr:['Dans un circuit avec résistance et bobine idéale, le courant ne varie pas instantanément à cause de l’auto-induction.','La constante de temps du circuit RL est le rapport de l’inductance L à la résistance R.'],formula:'τ = L/R'}
+        ],
+        exAr:'دارة RC تحتوي R=10 kΩ و C=100 μF. احسب ثابت الزمن τ.',exFr:'Un circuit RC contient R=10 kΩ et C=100 μF. Calcule la constante de temps τ.',
+        solAr:'τ=RC=10 000×100×10⁻⁶=1 s.',solFr:'τ=RC=10 000×100×10⁻⁶=1 s.',
+        exerciseAr:'إذا كان توتر المولد E=12 V، فما قيمة uC تقريباً عند t=τ أثناء الشحن؟',exerciseFr:'Si E=12 V, quelle est approximativement uC à t=τ pendant la charge ?',
+        answerAr:'uC(τ)=E(1−e⁻¹)≈0.632E≈7.6 V.',answerFr:'uC(τ)=E(1−e⁻¹)≈0,632E≈7,6 V.',
+        videos:[
+          {id:'XqmYaWxRbhM',start:18478,titleAr:'الوحدة الثالثة: الظواهر الكهربائية — مراجعة شاملة مع الأستاذ عبدو رضوان',titleFr:'Unité 3 : phénomènes électriques — révision complète avec Abdou Ridwane',teacher:'الأستاذ عبدو رضوان',channelUrl:'https://www.youtube.com/watch?v=XqmYaWxRbhM'},
+          {searchUrl:'https://www.youtube.com/results?search_query=%D8%A7%D9%84%D8%A3%D8%B3%D8%AA%D8%A7%D8%B0+%D9%86%D9%88%D8%B1%D8%A7%D9%84%D8%AF%D9%8A%D9%86+%D8%A7%D9%84%D8%B9%D9%84%D9%88%D9%85+%D8%A7%D9%84%D9%81%D9%8A%D8%B2%D9%8A%D8%A7%D8%A6%D9%8A%D8%A9+%D8%A7%D9%84%D8%B8%D9%88%D8%A7%D9%87%D8%B1+%D8%A7%D9%84%D9%83%D9%87%D8%B1%D8%A8%D8%A7%D8%A6%D9%8A%D8%A9',titleAr:'ابحث عن شرح الظواهر الكهربائية في قناة الأستاذ نور الدين',titleFr:'Rechercher les phénomènes électriques sur la chaîne de Noureddine',teacher:'الأستاذ نور الدين — العلوم الفيزيائية',channelUrl:'https://www.youtube.com/channel/UCZ8wN6KWyhA31JvGQh01NGg'}
+        ]
+      },
+      equilibrium: {
+        blocks:[
+          {hAr:'1. التفاعل العكوس وحالة التوازن',hFr:'1. Réaction réversible et équilibre',pAr:['قد لا يتجه التفاعل الكيميائي إلى استهلاك المتفاعلات كلياً؛ ففي بعض الأنظمة يحدث التفاعل في الاتجاهين المباشر والعكسي.','عند التوازن الديناميكي تتساوى سرعتا التفاعل المباشر والعكسي، وتبقى التراكيز ثابتة ظاهرياً مع استمرار التحولين.'],pFr:['Une transformation peut être limitée : la réaction directe et la réaction inverse se déroulent simultanément.','À l’équilibre dynamique, les vitesses directe et inverse sont égales et les concentrations restent constantes macroscopiquement.'],formula:'v_directe = v_inverse'},
+          {hAr:'2. خارج التفاعل وثابت التوازن',hFr:'2. Quotient de réaction et constante d’équilibre',pAr:['يُكتب خارج التفاعل Qr باستعمال تراكيز النواتج والمتفاعلات مرفوعة إلى معاملات المعادلة الموزونة، مع مراعاة الحالة الفيزيائية للأنواع.','عند التوازن تبلغ قيمة Qr قيمة ثابت التوازن K عند درجة حرارة معينة.'],pFr:['Le quotient Qr s’écrit à partir des concentrations des produits et des réactifs, élevées aux coefficients stœchiométriques.','À l’équilibre, Qr atteint la constante K à une température donnée.'],formula:'aA+bB ⇌ cC+dD\nQr = [C]^c[D]^d / ([A]^a[B]^b)'} ,
+          {hAr:'3. اتجاه التطور',hFr:'3. Sens d’évolution',pAr:['إذا كان Qr أصغر من K يتطور النظام في الاتجاه المباشر حتى التوازن. وإذا كان Qr أكبر من K يتطور في الاتجاه العكسي.','تغيير درجة الحرارة قد يغير قيمة K، بينما تغيير التركيز أو الضغط يغير حالة النظام واتجاه تطوره نحو التوازن.'],pFr:['Si Qr<K, le système évolue dans le sens direct ; si Qr>K, il évolue dans le sens inverse.','La température peut modifier K, tandis qu’une variation de concentration ou de pression déplace l’état du système.'],formula:'Qr < K : sens direct\nQr > K : sens inverse\nQr = K : équilibre'}
+        ],
+        exAr:'لتفاعل عكوس عند درجة حرارة ثابتة، إذا كان Qr=0.20 و K=0.80، ما اتجاه تطور الجملة؟',exFr:'Pour une réaction réversible à température constante, Qr=0,20 et K=0,80. Quel est le sens d’évolution ?',
+        solAr:'بما أن Qr<K، يتطور النظام في الاتجاه المباشر لاستهلاك جزء من المتفاعلات وتكوين النواتج.',solFr:'Comme Qr<K, le système évolue dans le sens direct, en consommant des réactifs et en formant des produits.',
+        exerciseAr:'ماذا يحدث لاتجاه التطور إذا كان Qr=1.5K؟',exerciseFr:'Quel est le sens d’évolution si Qr=1,5K ?',
+        answerAr:'Qr>K، لذلك يتطور النظام في الاتجاه العكسي.',answerFr:'Qr>K, donc le système évolue dans le sens inverse.',
+        videos:[
+          {id:'XqmYaWxRbhM',start:27370,titleAr:'الوحدة الرابعة: تطور جملة كيميائية نحو التوازن — مراجعة مع الأستاذ عبدو رضوان',titleFr:'Unité 4 : évolution vers l’équilibre — révision avec Abdou Ridwane',teacher:'الأستاذ عبدو رضوان',channelUrl:'https://www.youtube.com/watch?v=XqmYaWxRbhM'},
+          {searchUrl:'https://www.youtube.com/results?search_query=%D8%A7%D9%84%D8%A3%D8%B3%D8%AA%D8%A7%D8%B0+%D9%86%D9%88%D8%B1%D8%A7%D9%84%D8%AF%D9%8A%D9%86+%D8%A7%D9%84%D8%B9%D9%84%D9%88%D9%85+%D8%A7%D9%84%D9%81%D9%8A%D8%B2%D9%8A%D8%A7%D8%A6%D9%8A%D8%A9+%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B2%D9%86+%D8%A7%D9%84%D9%83%D9%8A%D9%85%D9%8A%D8%A7%D8%A6%D9%8A',titleAr:'ابحث عن درس التوازن الكيميائي في قناة الأستاذ نور الدين',titleFr:'Rechercher l’équilibre chimique sur la chaîne de Noureddine',teacher:'الأستاذ نور الدين — العلوم الفيزيائية',channelUrl:'https://www.youtube.com/channel/UCZ8wN6KWyhA31JvGQh01NGg'}
+        ]
+      },
+      nuclear: {
+        blocks:[
+          {hAr:'1. معادلة التحول النووي',hFr:'1. Équation d’une transformation nucléaire',pAr:['في التحول النووي تُحفظ أعداد الكتلة والشحنة الكهربائية. يجب أن يكون مجموع A ومجموع Z متساويين في طرفي المعادلة.','من أنواع الإشعاع: ألفا (نواة هيليوم)، وبيتا ناقص (إلكترون)، وغاما (إشعاع كهرومغناطيسي).'],pFr:['Dans une transformation nucléaire, les nombres de masse A et les numéros atomiques Z se conservent de part et d’autre de l’équation.','Les rayonnements principaux sont alpha (noyau d’hélium), bêta moins (électron) et gamma (rayonnement électromagnétique).'],formula:'Conservation : ΣA_avant=ΣA_après\nΣZ_avant=ΣZ_après'},
+          {hAr:'2. قانون التناقص الإشعاعي',hFr:'2. Loi de décroissance radioactive',pAr:['عدد الأنوية غير المتفككة يتناقص مع الزمن وفق قانون أسي. النشاط الإشعاعي يتناسب مع عدد الأنوية المتبقية.','زمن نصف العمر هو الزمن اللازم ليصبح عدد الأنوية غير المتفككة نصف قيمته الابتدائية.'],pFr:['Le nombre de noyaux non désintégrés décroît exponentiellement. L’activité est proportionnelle au nombre de noyaux restants.','La demi-vie est la durée nécessaire pour que le nombre de noyaux restants soit divisé par deux.'],formula:'N(t)=N₀ e^(−λt)\nt₁/₂=ln(2)/λ'},
+          {hAr:'3. الطاقة في التحول النووي',hFr:'3. Énergie d’une transformation nucléaire',pAr:['يرتبط فرق الكتلة بين الحالة الابتدائية والنهائية بطاقة محررة أو ممتصة.','نستعمل العلاقة بين الكتلة والطاقة مع تحويل الوحدات بعناية، خصوصاً عند استعمال وحدة الكتلة الذرية MeV/c².'],pFr:['Le défaut de masse entre l’état initial et l’état final est associé à une énergie libérée ou absorbée.','On utilise la relation masse-énergie en veillant aux conversions d’unités, notamment avec MeV/c².'],formula:'E = Δm c²'}
+        ],
+        exAr:'عينة تحتوي في البداية 800 نواة مشعة. كم نواة تبقى بعد مرور ثلاثة أزمنة نصف عمر؟',exFr:'Un échantillon contient initialement 800 noyaux radioactifs. Combien en reste-t-il après trois demi-vies ?',
+        solAr:'بعد كل زمن نصف عمر تنقسم الكمية على 2: 800 → 400 → 200 → 100. إذن تبقى 100 نواة.',solFr:'À chaque demi-vie, le nombre est divisé par deux : 800 → 400 → 200 → 100. Il reste 100 noyaux.',
+        exerciseAr:'إذا كان زمن نصف العمر 5 أيام، فما الزمن اللازم ليتبقى ربع الأنوية؟',exerciseFr:'Si la demi-vie vaut 5 jours, combien de temps faut-il pour qu’il reste un quart des noyaux ?',
+        answerAr:'ربع الكمية يعني مرور زمنَي نصف عمر، إذن t=2×5=10 أيام.',answerFr:'Un quart correspond à deux demi-vies, donc t=2×5=10 jours.',
+        videos:[
+          {id:'XqmYaWxRbhM',start:32593,titleAr:'الوحدة الخامسة: التحولات النووية — مراجعة مع الأستاذ عبدو رضوان',titleFr:'Unité 5 : transformations nucléaires — révision avec Abdou Ridwane',teacher:'الأستاذ عبدو رضوان',channelUrl:'https://www.youtube.com/watch?v=XqmYaWxRbhM'},
+          {searchUrl:'https://www.youtube.com/results?search_query=%D8%A7%D9%84%D8%A3%D8%B3%D8%AA%D8%A7%D8%B0+%D9%86%D9%88%D8%B1%D8%A7%D9%84%D8%AF%D9%8A%D9%86+%D8%A7%D9%84%D8%B9%D9%84%D9%88%D9%85+%D8%A7%D9%84%D9%81%D9%8A%D8%B2%D9%8A%D8%A7%D8%A6%D9%8A%D8%A9+%D8%A7%D9%84%D8%AA%D8%AD%D9%88%D9%84%D8%A7%D8%AA+%D8%A7%D9%84%D9%86%D9%88%D9%88%D9%8A%D8%A9',titleAr:'ابحث عن درس التحولات النووية في قناة الأستاذ نور الدين',titleFr:'Rechercher les transformations nucléaires sur la chaîne de Noureddine',teacher:'الأستاذ نور الدين — العلوم الفيزيائية',channelUrl:'https://www.youtube.com/channel/UCZ8wN6KWyhA31JvGQh01NGg'}
+        ]
+      },
+      ester: {
+        blocks:[
+          {hAr:'1. تفاعل الأسترة',hFr:'1. Réaction d’estérification',pAr:['تفاعل الأسترة يحدث بين حمض كربوكسيلي وكحول وينتج أستراً وماءً. غالباً يكون التفاعل بطيئاً ومحدوداً وعكوساً.','يمكن استعمال حمض قوي محفز لتسريع التفاعل، كما يمكن التسخين وفق بروتوكول تجريبي مناسب.'],pFr:['L’estérification met en réaction un acide carboxylique et un alcool pour former un ester et de l’eau. La transformation est généralement lente, limitée et réversible.','Un catalyseur acide peut accélérer la réaction ; un chauffage adapté peut également être utilisé.'],formula:'R−COOH + R′−OH ⇌ R−COO−R′ + H₂O'},
+          {hAr:'2. المردود والتوازن',hFr:'2. Rendement et équilibre',pAr:['يُحسب المردود بمقارنة التقدم النهائي بالتقدم الأقصى النظري، مع التعبير عنه غالباً بنسبة مئوية.','يمكن تحسين المردود بتغيير تركيب المزيج الابتدائي أو إزالة أحد النواتج، وفق مبدأ تطور الأنظمة المتوازنة.'],pFr:['Le rendement compare l’avancement final à l’avancement maximal théorique, généralement en pourcentage.','On peut modifier le rendement en changeant la composition initiale ou en retirant un produit, selon le déplacement de l’équilibre.'],formula:'r = (x_f / x_max) × 100 %'},
+          {hAr:'3. تحديد تقدم التفاعل تجريبياً',hFr:'3. Détermination expérimentale de l’avancement',pAr:['يمكن تتبع التفاعل بمعايرة الحمض المتبقي أو بقياس كمية الأستر المتشكل عند أزمنة مختلفة.','نستغل النتائج التجريبية أو المنحنى لتحديد التقدم النهائي وزمن نصف التفاعل وثابت التوازن عند توفر المعطيات.'],pFr:['On peut suivre la réaction par dosage de l’acide restant ou par mesure de la quantité d’ester formée à différents instants.','Les mesures ou les courbes permettent de déterminer l’avancement final, la demi-réaction et la constante d’équilibre lorsque les données sont disponibles.'],formula:'x(t) : avancement en fonction du temps'}
+        ],
+        exAr:'تفاعل أسترة له تقدم أعظمي نظري x_max=0.20 mol وتقدم نهائي x_f=0.15 mol. احسب المردود.',exFr:'Une estérification a un avancement maximal théorique x_max=0,20 mol et un avancement final x_f=0,15 mol. Calcule le rendement.',
+        solAr:'r=(0.15/0.20)×100=75%.',solFr:'r=(0,15/0,20)×100=75%.',
+        exerciseAr:'اكتب معادلة أسترة حمض الإيثانويك بالإيثانول، وسمِّ الأستر الناتج.',exerciseFr:'Écris l’équation de l’estérification de l’acide éthanoïque par l’éthanol et nomme l’ester obtenu.',
+        answerAr:'CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂O. الناتج هو إيثانوات الإيثيل (أسيتات الإيثيل).',answerFr:'CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂O. L’ester est l’éthanoate d’éthyle.',
+        videos:[
+          {id:'etcz1hbbjAY',titleAr:'تمرين شامل في الأسترة — الأستاذ نور الدين',titleFr:'Exercice complet d’estérification — Noureddine',teacher:'الأستاذ نور الدين — العلوم الفيزيائية',channelUrl:'https://www.youtube.com/watch?v=etcz1hbbjAY'},
+          {id:'XqmYaWxRbhM',start:39527,titleAr:'الوحدة السادسة: الأسترة — مراجعة مع الأستاذ عبدو رضوان',titleFr:'Unité 6 : estérification — révision avec Abdou Ridwane',teacher:'الأستاذ عبدو رضوان',channelUrl:'https://www.youtube.com/watch?v=XqmYaWxRbhM'}
+        ]
+      }
+    };
+
+    function t(ar,fr){return language==='ar'?ar:fr;}
+    function setLanguage(){
+      document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';
+      document.getElementById('physicsLang').textContent=language==='ar'?'FR':'عربي';
+      document.querySelectorAll('[data-ar][data-fr]').forEach(el=>{el.textContent=el.dataset[language];});
+      document.getElementById('signOut').textContent=t('تسجيل الخروج','Se déconnecter');
+      renderUnits();if(activeUnit)renderUnit(activeUnit);
+    }
+    function addText(parent,tag,value){const node=document.createElement(tag);node.textContent=value;parent.appendChild(node);return node;}
+    function renderUnits(){
+      const grid=document.getElementById('unitGrid');grid.innerHTML='';
+      units.forEach((unit,i)=>{
+        const b=document.createElement('button');b.type='button';b.className='unit-card'+(activeUnit===unit.id?' active':'');b.dataset.unit=unit.id;
+        const n=addText(b,'span',String(i+1).padStart(2,'0'));n.className='unit-number';
+        addText(b,'strong',unit[language]);addText(b,'small',unit[language==='ar'?'subAr':'subFr']);grid.appendChild(b);
+      });
+    }
+    function renderVideos(parent,data,unit){
+      if(!data.videos||!data.videos.length)return;
+      const section=document.createElement('section');section.className='video-section';
+      addText(section,'h3',t('شرح الوحدة بالفيديو','Explication vidéo de l’unité'));
+      const list=document.createElement('div');list.className='video-list';
+      data.videos.forEach(v=>{
+        const card=document.createElement('article');card.className='video-item';
+        addText(card,'h4',v.titleAr&&language==='ar'?v.titleAr:v.titleFr||v.titleAr||t('شرح الوحدة','Cours vidéo'));
+        const meta=addText(card,'p',t('الأستاذ: ','Enseignant : ')+(v.teacher||''));meta.className='video-meta';
+        if(v.id){
+          const frame=document.createElement('div');frame.className='video-frame';
+          const iframe=document.createElement('iframe');
+          iframe.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(v.id)+(v.start?'?start='+Number(v.start):'');
+          iframe.title=v.titleAr||'YouTube lesson';iframe.loading='lazy';
+          iframe.allow='accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+          iframe.referrerPolicy='strict-origin-when-cross-origin';iframe.allowFullscreen=true;
+          frame.appendChild(iframe);card.appendChild(frame);
+        }else{
+          addText(card,'p',t('لم نثبت فيديو مباشراً لهذا الجزء بعد؛ يمكنك فتح بحث الأستاذ على YouTube.','Aucune vidéo directe vérifiée pour cette partie ; ouvre la recherche YouTube de l’enseignant.')).className='video-note';
+        }
+        const summary=addText(card,'div','');summary.className='video-summary';
+        addText(summary,'strong',t('ملخص الفيديو','Résumé de la vidéo'));
+        const points=v.summaryAr||data.summaryAr||data.blocks.flatMap(b=>b.pAr||[]).slice(0,3);
+        const pointsFr=v.summaryFr||data.summaryFr||data.blocks.flatMap(b=>b.pFr||[]).slice(0,3);
+        const selected=language==='ar'?points:pointsFr;
+        const ul=document.createElement('ul');selected.forEach(p=>addText(ul,'li',p));summary.appendChild(ul);
+        addText(summary,'small',t('ملخص تعليمي لأفكار الوحدة المرتبطة بالفيديو، وليس تفريغاً حرفياً للتسجيل.','Résumé pédagogique des idées de l’unité associées à la vidéo, et non transcription mot à mot.')).className='video-note';
+        card.appendChild(summary);
+        const link=addText(card,'a',t('مشاهدة على YouTube ↗','Regarder sur YouTube ↗'));link.className='video-open';
+        link.href=v.id?('https://www.youtube.com/watch?v='+encodeURIComponent(v.id)+(v.start?'&t='+Number(v.start)+'s':'')):(v.searchUrl||v.channelUrl||'https://www.youtube.com');
+        link.target='_blank';link.rel='noopener noreferrer';card.appendChild(link);
+        list.appendChild(card);
+      });
+      section.appendChild(list);parent.appendChild(section);
+    }
+    function renderUnit(id){
+      const unit=units.find(u=>u.id===id);const data=lessonData[id];if(!unit||!data)return;
+      const summaryMap={"kinetics": [["يتناول الفيديو متابعة تحول كيميائي مع الزمن، وكيفية ربط القياسات التجريبية بتقدم التفاعل x(t).", "يركّز على السرعة الحجمية أو اللحظية للتفاعل، وزمن نصف التفاعل، وقراءة المنحنيات التجريبية.", "تذكّر التمييز بين التقدم النهائي والتقدم الأعظمي، واستعمال جدول التقدم لاستخراج العلاقات."], ["La vidéo traite du suivi temporel d’une transformation chimique et du lien entre mesures expérimentales et avancement x(t).", "Elle aborde la vitesse de réaction, le temps de demi-réaction et l’exploitation des courbes expérimentales.", "Il faut distinguer l’avancement final de l’avancement maximal et exploiter le tableau d’avancement."]], "mechanics": [["يعرض الفيديو تطور جملة ميكانيكية باستعمال القوانين الأساسية للحركة والقوى.", "يربط اختيار الجملة والمرجع والحصيلة الميكانيكية بكتابة القانون الثاني لنيوتن وإسقاطه على المحاور.", "يتناول الحركة في مجال الثقالة والطاقة الميكانيكية مع الانتباه إلى شروط إهمال مقاومة الهواء أو الاحتكاك."], ["La vidéo étudie l’évolution d’un système mécanique à l’aide des lois du mouvement et des forces.", "Elle relie le choix du système et du référentiel au bilan des forces, puis à la deuxième loi de Newton.", "Elle aborde le mouvement dans le champ de pesanteur et l’énergie mécanique, en précisant les hypothèses de modélisation."]], "electricity": [["يركّز الفيديو على الاستجابات الزمنية للثنائيات الكهربائية، خصوصاً دارات RC وRL.", "يُتبع تطور التوتر أو شدة التيار مع الزمن، وتُستخرج الثابتة الزمنية من المعادلة أو المنحنى.", "يجب التمييز بين الشحن والتفريغ، وبين الحالة الانتقالية والحالة الدائمة."], ["La vidéo porte sur les régimes transitoires des circuits électriques, notamment RC et RL.", "On suit l’évolution de la tension ou de l’intensité et on détermine la constante de temps à partir de l’équation ou de la courbe.", "Il faut distinguer la charge de la décharge ainsi que le régime transitoire du régime permanent."]], "equilibrium": [["يعرض الفيديو تطور جملة كيميائية عكوسة حتى بلوغ حالة التوازن.", "تُستعمل حصة التفاعل Qr ومقارنتها بثابت التوازن K لتحديد اتجاه التطور.", "التوازن ديناميكي: تستمر التفاعلات المجهرية في الاتجاهين مع تساوي السرعتين، وتبقى التراكيز ثابتة ظاهرياً."], ["La vidéo présente l’évolution d’un système chimique réversible jusqu’à l’équilibre.", "Le quotient de réaction Qr est comparé à la constante K pour déterminer le sens d’évolution.", "L’équilibre est dynamique : les réactions directes et inverses continuent à vitesses égales, tandis que les concentrations restent constantes macroscopiquement."]], "nuclear": [["يتناول الفيديو التحولات النووية والنشاط الإشعاعي وقانون التناقص.", "يُستعمل قانون التناقص الأسي لربط عدد النوى غير المتفككة بالزمن، مع تحديد ثابت التفكك.", "زمن نصف العمر هو المدة اللازمة لانخفاض عدد النوى أو النشاط الإشعاعي إلى النصف."], ["La vidéo traite des transformations nucléaires, de la radioactivité et de la loi de décroissance.", "La loi exponentielle relie le nombre de noyaux non désintégrés au temps et fait intervenir la constante radioactive.", "La demi-vie est la durée nécessaire pour diviser par deux le nombre de noyaux ou l’activité."]], "ester": [["يعرض الفيديو تفاعل الأسترة بين حمض كربوكسيلي وكحول، وهو تفاعل محدود وعكوس.", "يُستعمل جدول التقدم لتحديد المردود النهائي ومقارنته بالمردود الأعظمي.", "تؤثر الشروط التجريبية والمحفز وكمية المتفاعلات في سرعة بلوغ التوازن، ولا تغيّر قيمة ثابت التوازن عند ثبات درجة الحرارة."], ["La vidéo présente l’estérification entre un acide carboxylique et un alcool, une réaction limitée et réversible.", "Le tableau d’avancement permet de calculer le rendement final et de le comparer au rendement maximal.", "Les conditions expérimentales, le catalyseur et les quantités initiales influencent la vitesse d’atteinte de l’équilibre, mais pas la constante à température fixe."]]};
+      if(summaryMap[id]){data.summaryAr=summaryMap[id][0];data.summaryFr=summaryMap[id][1];}
+      activeUnit=id;
+      document.querySelectorAll('.unit-card').forEach(b=>b.classList.toggle('active',b.dataset.unit===id));
+      const panel=document.getElementById('unitPanel');panel.innerHTML='';
+      addText(panel,'h2',unit[language]);
+      addText(panel,'p',unit[language==='ar'?'subAr':'subFr']);
+      renderVideos(panel,data,unit);
+      data.blocks.forEach(block=>{
+        addText(panel,'h3',block[language==='ar'?'hAr':'hFr']);
+        block[language==='ar'?'pAr':'pFr'].forEach(p=>addText(panel,'p',p));
+        if(block.formula){const f=addText(panel,'div',block.formula);f.className='formula';}
+      });
+      addText(panel,'h3',t('مثال تطبيقي محلول','Exemple corrigé'));
+      const ex=addText(panel,'div','');ex.className='example-box';addText(ex,'p',t(data.exAr,data.exFr));addText(ex,'p',t(data.solAr,data.solFr));
+      addText(panel,'h3',t('تدرب بنفسك','À toi de jouer'));
+      addText(panel,'p',t(data.exerciseAr,data.exerciseFr));
+      const answerBtn=addText(panel,'button',t('إظهار الحل','Afficher la correction'));answerBtn.className='answer-toggle';answerBtn.type='button';
+      const answer=addText(panel,'div',t(data.answerAr,data.answerFr));answer.className='answer';answer.hidden=true;
+      answerBtn.addEventListener('click',()=>{answer.hidden=!answer.hidden;answerBtn.textContent=answer.hidden?t('إظهار الحل','Afficher la correction'):t('إخفاء الحل','Masquer la correction');});
+    }
+    document.getElementById('unitGrid').addEventListener('click',e=>{const b=e.target.closest('.unit-card');if(b)renderUnit(b.dataset.unit);});
+    document.getElementById('physicsLang').addEventListener('click',()=>{language=language==='ar'?'fr':'ar';setLanguage();});
+    document.getElementById('signOut').addEventListener('click',async()=>{if(client)await client.auth.signOut();window.location.replace('index.html');});
+    async function startPhysics(){
+      try{
+        if(!window.ADAM_SUPABASE_URL||!window.ADAM_SUPABASE_ANON_KEY||!window.supabase?.createClient){window.location.replace('index.html');return;}
+        client=window.supabase.createClient(window.ADAM_SUPABASE_URL,window.ADAM_SUPABASE_ANON_KEY);
+        const {data,error}=await client.auth.getSession();if(error||!data.session){window.location.replace('index.html');return;}
+        const user=data.session.user;const {data:profile}=await client.from('profiles').select('branch').eq('id',user.id).maybeSingle();
+        document.getElementById('studentBranch').textContent=profile?.branch||user.user_metadata?.branch||'—';
+        loading.hidden=true;physicsMain.hidden=false;renderUnits();renderUnit(activeUnit);
+        client.auth.onAuthStateChange((_event,session)=>{if(!session)window.location.replace('index.html');});
+      }catch(err){console.error('Physics loading error:',err);loading.textContent='تعذر تحميل الدروس. حدّث الصفحة أو سجّل الدخول من جديد.';}
+    }
+    setLanguage();startPhysics();
+  </script>
+<script src="portal.js" defer></script>
+<script src="whatsapp.js" defer></script>
+</body>
+</html>

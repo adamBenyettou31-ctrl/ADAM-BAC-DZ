@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="cloud-progress.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الاختبارات | ADAM BAC DZ</title><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="portal-background.css?v=20261228-admin-purple-v3">
+</head><body><main class="wrap" id="m"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="portal.js"></script><script src="lessons-data.js"></script><script src="branch-subjects.js"></script><script src="study.js"></script><script src="kit.js"></script><script>
+kit(async({db,user,m,get,set})=>{
+abStudy.init(db,user.id);const branchKey=await window.AB_GET_STUDENT_BRANCH(db,user),stream=window.AB_STREAMS[branchKey]||window.AB_STREAMS.sci,subjects=window.AB_GET_STREAM_SUBJECTS(AB_SUBJECTS,branchKey);const res=get('tests',{});let timer;
+function home(){clearInterval(timer);m.innerHTML=`<h1>اختبارات بالوقت</h1><p>30 دقيقة لكل اختبار، ثم صحّح لنفسك واحصل على علامة من 20.</p><p class="muted">مواد شعبة ${stream.label}</p><a class="row hero" href="bac.html"><b>مواضيع البكالوريا</b><span>←</span></a><div class="grid">${subjects.map((s,i)=>`<button class="card" data-s="${i}"><h2>${s.icon||''} ${s.name}</h2><small>30 د${res[s.id]!=null?' • آخر نتيجة '+res[s.id]+'/20':''}</small></button>`).join('')}</div>`}
+m.onclick=async e=>{const t=e.target.closest('[data-s],[data-end],[data-save],[data-home]');if(!t)return;const d=t.dataset;
+if(d.s){const s=subjects[d.s],qs=s.units.flatMap((u,unitIndex)=>u.exercises.map(([q,a],exerciseIndex)=>({q,a,unitIndex,exerciseIndex}))).sort(()=>Math.random()-.5).slice(0,4),end=Date.now()+18e5;
+m.innerHTML=`<h1>${s.name}</h1><h2 id="t"></h2>${qs.map((x,i)=>`<div class="card"><b>${i+1}. ${x.q}</b><div class="ans" hidden><p>${x.a}</p><label><input type="checkbox" data-unit="${x.unitIndex}" data-exercise="${x.exerciseIndex}"> أجبت صحيحاً</label></div></div>`).join('')}<button class="btn" data-end="${s.id}">أنهيت، اعرض الحلول</button>`;
+const tick=()=>{const x=Math.max(0,Math.round((end-Date.now())/1000));m.querySelector('#t').textContent=x?`${x/60|0}:${String(x%60).padStart(2,'0')}`:'انتهى الوقت';};tick();timer=setInterval(tick,1000)}
+if(d.end){clearInterval(timer);m.querySelectorAll('.ans').forEach(a=>a.hidden=false);t.textContent='احسب علامتي';delete t.dataset.end;t.dataset.save=d.end}
+else if(d.save){const b=[...m.querySelectorAll('input[data-unit]')],n=Math.round(b.filter(x=>x.checked).length/b.length*20),s=subjects.find(x=>x.id===d.save);for(const input of b){await abStudy.mark(d.save,+input.dataset.unit,+input.dataset.exercise,input.checked,s.units.length)}res[d.save]=n;set('tests',res);t.outerHTML=`<div class="hero"><h2>علامتك ${n}/20</h2><p>حُفظت إجاباتك، وأُضيفت الأسئلة التي تحتاج إلى مراجعة إلى بنك المراجعة المتباعدة.</p><a class="btn" href="review.html">اذهب إلى المراجعة</a> <button class="btn" data-home="1">رجوع</button></div>`}
+if(d.home)home()};home();
+});
+</script><script src="whatsapp.js" defer></script>
+</body></html>

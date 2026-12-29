@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2b1264">
+<title>دخول الإدارة | ADAM BAC DZ</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--v:#2b1264;--v2:#4d2696;--mint:#16cba6;--lav:#f0edff;--ink:#1e1747}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--lav);font-family:'AB Body',Tahoma,sans-serif;color:var(--ink);display:grid;place-items:center;padding:22px}
+.admin-wrap{width:min(100%,470px);background:#fff;border:1px solid #e7e0f8;border-radius:28px;padding:34px;box-shadow:0 22px 65px #28145d18;position:relative;overflow:hidden}
+.admin-wrap:before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:#eee8ff;top:-105px;left:-80px}
+.brand{position:relative;display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#4d2696,#2b1264);display:grid;place-items:center;color:#fff;font-weight:900;font-family:'AB Display',sans-serif;box-shadow:0 8px 22px #4d269644}
+.brand strong{font:900 16px 'AB Display',sans-serif;direction:ltr}
+h1{font:900 27px 'AB Display',sans-serif;margin:0 0 5px;color:var(--v)}
+p{margin:0 0 23px;color:#77728f;font-size:13px}
+label{display:block;font-weight:800;font-size:13px;margin:15px 0 7px}
+input{width:100%;height:50px;border:1px solid #e5def8;border-radius:14px;padding:0 14px;font:inherit;outline:none;background:#faf9ff}
+input:focus{border-color:#4d2696;box-shadow:0 0 0 3px #4d26961a}
+button{width:100%;border:0;border-radius:15px;background:var(--mint);color:#083e4b;font:900 15px 'AB Body',sans-serif;padding:14px;margin-top:22px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.msg{display:none;margin-top:15px;padding:12px 14px;border-radius:12px;background:#fff0f0;color:#b42318;font-size:13px;line-height:1.7}
+.msg.show{display:block}.back{display:inline-block;margin-top:18px;color:#4d2696;font-weight:800;font-size:13px;text-decoration:none}.admin-credit{display:block;margin-top:22px;color:#77728f;font-size:11px;direction:ltr;text-align:center}
+
+html body{background-color:#f2edff;background-image:radial-gradient(ellipse 58% 43% at 0% 0%,rgba(146,105,235,.14),transparent 72%),radial-gradient(ellipse 48% 40% at 100% 100%,rgba(119,88,205,.09),transparent 74%),linear-gradient(135deg,#faf8ff 0%,#f1edff 52%,#f8f6ff 100%);background-attachment:fixed}
+</style></head>
+<body>
+<main class="admin-wrap">
+ <div class="brand"><span class="logo">AB</span><strong>ADAM BAC DZ</strong></div>
+ <h1>دخول الإدارة</h1>
+ <p>هذه الصفحة مخصصة للإدارة فقط. أدخل البريد الإلكتروني وكلمة المرور.</p>
+ <form id="adminForm">
+  <label for="adminEmail">البريد الإلكتروني</label>
+  <input id="adminEmail" type="email" required autocomplete="username" placeholder="admin@example.com" dir="ltr">
+  <label for="adminPassword">كلمة المرور</label>
+  <input id="adminPassword" type="password" required autocomplete="current-password" placeholder="••••••••" dir="ltr">
+  <button id="adminSubmit" type="submit">دخول الإدارة</button>
+ </form>
+ <div class="msg" id="adminMessage" role="status"></div>
+ <a class="back" href="index.html">العودة إلى الصفحة الرئيسية</a>
+ <small class="admin-credit">Créé par Adam Benyettou</small>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const form=document.getElementById('adminForm'),btn=document.getElementById('adminSubmit'),msg=document.getElementById('adminMessage');
+function show(text){msg.textContent=text;msg.classList.add('show')}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();msg.classList.remove('show');
+ if(!window.supabase?.createClient||!window.ADAM_SUPABASE_URL||!window.ADAM_SUPABASE_ANON_KEY){show('تعذر الاتصال بقاعدة البيانات. تحقق من إعدادات Supabase.');return}
+ btn.disabled=true;btn.textContent='جارٍ التحقق…';
+ let client;
+ try{
+  client=window.supabase.createClient(window.ADAM_SUPABASE_URL,window.ADAM_SUPABASE_ANON_KEY);
+  const {data,error}=await client.auth.signInWithPassword({email:document.getElementById('adminEmail').value.trim(),password:document.getElementById('adminPassword').value});
+  if(error)throw error;
+  const {data:isAdmin,error:roleError}=await client.rpc('is_subscription_admin');
+  if(roleError||isAdmin!==true){await client.auth.signOut();throw new Error('هذا الحساب لا يملك صلاحية الإدارة.')}
+  location.replace('subscribe.html');
+ }catch(err){show(err?.message||'تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور.');btn.disabled=false;btn.textContent='دخول الإدارة'}
+});
+</script><script src="whatsapp.js" defer></script>
+</body></html>

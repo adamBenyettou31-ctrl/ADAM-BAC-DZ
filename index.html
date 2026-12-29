@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#29105f">
+<title>ADAM BAC DZ | طريقك نحو النجاح</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="styles.css">
+<style>
+:root{--violet:#2b1264;--violet2:#4d2696;--mint:#16cba6;--gold:#f4ca3e;--lav:#f0edff;--ink:#1e1747;--muted:#77728f}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#faf9ff;color:var(--ink);font-family:'AB Body',Tahoma,sans-serif;line-height:1.6}a{text-decoration:none;color:inherit}button{font-family:inherit}
+.wrap{width:min(1120px,calc(100% - 48px));margin:auto}
+.hero-shell{background:var(--violet);color:#fff;position:relative;overflow:hidden;min-height:438px}
+.hero-shell:before{content:"";position:absolute;width:460px;height:460px;border-radius:50%;background:#512aa0;right:7%;top:-150px;opacity:.92}
+.hero-shell:after{content:"";position:absolute;width:410px;height:410px;border-radius:50%;background:#28558b;left:-105px;bottom:-205px;opacity:.78}
+.site-nav{height:72px;position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;background:#ffffff20;border:1px solid #ffffff10;border-radius:50px;margin-top:22px;padding:7px 18px 7px 8px;backdrop-filter:blur(14px)}
+.brand{font-family:'AB Display',sans-serif;font-size:16px;font-weight:900;direction:ltr;color:#fff;white-space:nowrap}
+.nav-links{display:flex;gap:36px;align-items:center;color:#e2d9f7;font-size:14px}
+.nav-links a:hover{color:var(--mint)}.nav-actions{display:flex;gap:9px;align-items:center}
+.pill{border:0;border-radius:30px;padding:11px 25px;background:var(--mint);color:#083e4b;font-weight:900;cursor:pointer;transition:.2s;white-space:nowrap}
+.pill:hover{transform:translateY(-2px);filter:brightness(1.06)}.lang{background:#ffffff18;color:white;border:1px solid #ffffff24;border-radius:20px;padding:8px 12px;cursor:pointer}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:.88fr 1.12fr;gap:52px;align-items:center;padding:44px 0 58px;min-height:344px}
+.today-card{background:#ffffff27;border:1px solid #ffffff13;border-radius:24px;padding:18px 20px 22px;backdrop-filter:blur(12px);max-width:360px;box-shadow:0 15px 40px #16083a22}
+.today-card h3{font:800 19px 'AB Display',sans-serif;margin:0 0 13px}
+.task{display:flex;align-items:center;justify-content:space-between;background:#ffffff24;border-radius:14px;padding:10px 14px;margin:8px 0;color:#f4efff;font-size:14px}
+.bullet{width:12px;height:12px;border-radius:50%;background:var(--mint);flex:none}.bullet.gold{background:var(--gold)}.bullet.lilac{background:#c3a4ff}
+.week-label{font-size:12px;color:#d6c9f0;margin:16px 0 8px}.bar{height:9px;border-radius:20px;background:#ffffff38;overflow:hidden}.bar span{display:block;width:58%;height:100%;background:var(--mint);border-radius:20px}
+.hero-copy{text-align:right}.eyebrow{color:var(--mint);font-weight:800;font-size:14px;margin:0 0 14px}
+.hero-copy h1{font:900 clamp(34px,4.6vw,55px)/1.2 'AB Display','AB Body',sans-serif;margin:0 0 12px;max-width:650px}
+.hero-copy p{color:#d3c8eb;font-size:17px;margin:0 0 28px}.hero-buttons{display:flex;gap:16px;justify-content:flex-start;flex-wrap:wrap}
+.pill.secondary{background:#5a2bb0;color:#fff;min-width:145px}
+.spark{position:absolute;color:var(--gold);z-index:1;font-size:13px}.s1{top:92px;left:5%}.s2{top:70px;left:47%}.s3{bottom:35px;right:8%}.s4{top:95px;right:4%}
+.section{padding:40px 0 42px}.section-head{text-align:right;margin-bottom:28px}.section-head h2{font:900 29px 'AB Display',sans-serif;margin:0 0 3px}.section-head p{color:var(--muted);margin:0;font-size:14px}
+.subject-section{background:var(--lav)}.subject-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.subject-card{min-height:110px;background:#fff;border:1px solid #ebe8f8;border-radius:20px;padding:17px 18px;display:flex;align-items:center;gap:13px;transition:.2s;box-shadow:0 3px 10px #2c176006}
+.subject-card:hover{transform:translateY(-3px);box-shadow:0 12px 24px #28145d12}
+.subject-icon{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#d9f8ef;flex:none}.subject-icon:after{content:"";width:14px;height:14px;background:var(--mint);border-radius:50%}
+.subject-card:nth-child(4n+2) .subject-icon{background:#fdf3ce}.subject-card:nth-child(4n+2) .subject-icon:after{background:var(--gold)}
+.subject-card:nth-child(4n+3) .subject-icon{background:#e9ddff}.subject-card:nth-child(4n+3) .subject-icon:after{background:#7944df}
+.subject-card strong{display:block;font:800 15px 'AB Display',sans-serif}.subject-card small{display:block;color:#8a849e;font-size:11px;margin-top:3px}
+.features-section{background:var(--violet);color:#fff;position:relative;overflow:hidden}.features-section:before{content:"";position:absolute;width:270px;height:270px;border-radius:50%;background:#28558b;opacity:.55;left:-70px;bottom:-135px}
+.features-section .wrap{position:relative}.features-section .section-head p{color:#d1c4e9}.features-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.feature-card{position:relative;min-height:154px;background:#ffffff20;border:1px solid #ffffff12;border-radius:20px;padding:24px 20px;color:#fff;backdrop-filter:blur(10px);transition:.2s}
+.feature-card:hover{transform:translateY(-4px);background:#ffffff2b}.feature-card:before{content:"◆";position:absolute;top:14px;left:17px;color:var(--gold);font-size:12px}
+.feature-card h3{font:800 18px 'AB Display',sans-serif;margin:4px 0 7px}.feature-card p{font-size:13px;color:#d2c7e8;margin:0 0 20px}.feature-card span{color:var(--mint);font-size:13px;font-weight:800}
+.personal-section{background:#faf9ff;padding:42px 0}.personal-card{background:#fff;border-radius:28px;padding:34px 42px;display:grid;grid-template-columns:1fr 1fr;gap:25px;align-items:center;min-height:270px;box-shadow:0 10px 40px #24135c08}
+.personal-copy h2{font:900 30px 'AB Display',sans-serif;margin:0 0 4px}.personal-copy p{color:var(--muted);margin:0 0 24px;font-size:14px}.personal-copy .pill{background:var(--violet);color:white;min-width:160px}
+.achievements{text-align:center}.achievements h3{font:800 17px 'AB Display',sans-serif;margin:0 0 15px}.badges{display:flex;justify-content:center;gap:25px}.badge-item{font-size:11px;color:#514a6c}.medal{width:56px;height:56px;border-radius:50%;background:#e9e2ff;display:grid;place-items:center;margin:0 auto 6px;color:var(--gold);font-size:20px}.badge-item:first-child .medal{background:var(--mint)}.achievements>p{font-size:12px;color:#9a94aa;margin:18px 0 0}
+.bottom-cta{background:var(--violet);color:#fff;text-align:center;position:relative;overflow:hidden;padding:45px 0 26px}.bottom-cta:before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;background:#28558b;top:-170px;left:38%;opacity:.7}.bottom-cta .wrap{position:relative}.bottom-cta h2{font:900 38px 'AB Display',sans-serif;margin:0 0 4px}.bottom-cta p{color:#d0c4e7;margin:0 0 22px}.bottom-cta .pill{min-width:160px}
+.footer-row{display:flex;justify-content:space-between;align-items:end;margin-top:38px;font-size:12px;color:#d0c4e7}.footer-brand{text-align:right}.creator-credit{display:block;margin-top:7px;color:#d8c9f1;font-size:11px;letter-spacing:.15px;direction:ltr;text-align:right}.footer-brand strong{display:block;color:#fff;font:900 15px 'AB Display',sans-serif;direction:ltr}.footer-links{display:flex;gap:26px}
+.auth-trigger{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:0;background:var(--mint);color:#083e4b;border-radius:30px;padding:11px 20px;font-weight:900;cursor:pointer}.auth-trigger.admin-trigger{background:#fff;color:var(--violet);border:1px solid #ffffff80}.auth-trigger.admin-trigger:hover{background:#eee8ff}
+.auth-overlay{background:#160b36cc!important}.auth-panel{border-radius:24px!important}
+@media(max-width:850px){.nav-links{gap:16px}.hero-grid{gap:25px}.subject-grid,.features-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.nav-actions{gap:6px}.nav-actions .auth-trigger{padding:9px 11px;font-size:11px}.wrap{width:min(100% - 28px,520px)}.site-nav{height:auto;min-height:62px;margin-top:12px;padding:8px 12px}.nav-links{display:none}.brand{font-size:13px}.nav-actions .lang{display:none}.hero-grid{grid-template-columns:1fr;gap:25px;padding:34px 0 40px}.hero-copy{grid-row:1;text-align:center}.hero-copy h1{font-size:34px}.hero-copy p{font-size:14px}.hero-buttons{justify-content:center}.today-card{width:100%;max-width:none}.hero-shell{min-height:0}.subject-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.subject-card{padding:13px 10px;min-height:96px;gap:9px}.subject-card strong{font-size:13px}.subject-card small{font-size:10px}.section{padding:32px 0}.section-head h2{font-size:24px}.features-grid{grid-template-columns:repeat(2,1fr);gap:10px}.feature-card{padding:20px 14px;min-height:155px}.feature-card h3{font-size:15px}.feature-card p{font-size:12px}.personal-card{grid-template-columns:1fr;padding:26px 18px;text-align:center}.personal-copy h2{font-size:26px}.personal-copy .pill{margin:auto}.badges{gap:15px}.bottom-cta h2{font-size:30px}.footer-row{align-items:center;gap:22px;flex-direction:column-reverse}.footer-links{gap:18px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Simple, calm page background: soft lavender gradient with no decorative clutter. */
+html body{
+ background-color:#f2edff!important;
+ background-image:
+  radial-gradient(ellipse 58% 43% at 0% 0%,rgba(146,105,235,.12),transparent 72%),
+  radial-gradient(ellipse 48% 40% at 100% 100%,rgba(119,88,205,.08),transparent 74%),
+  linear-gradient(135deg,#faf8ff 0%,#f1edff 52%,#f8f6ff 100%)!important;
+ background-attachment:fixed!important;
+}
+ </style>
+</head>
+<body>
+<section class="hero-shell" id="home">
+ <div class="wrap">
+  <header class="site-nav">
+   <a class="brand" href="#home">ADAM BAC DZ</a>
+   <nav class="nav-links"><a href="#subjects" data-ar="المواد" data-fr="Matières">المواد</a><a href="#personal" data-ar="البرنامج" data-fr="Programme">البرنامج</a><a href="#features" data-ar="التمارين" data-fr="Exercices">التمارين</a><a href="#features" data-ar="الاختبارات" data-fr="Tests">الاختبارات</a></nav>
+   <div class="nav-actions"><button class="lang" id="langBtn">FR</button><button class="auth-trigger" id="openAuth" data-ar="حساب التلميذ" data-fr="Espace élève">حساب التلميذ</button><a class="auth-trigger admin-trigger" id="openAdminAuth" href="admin-login.html" data-ar="دخول الإدارة" data-fr="Administration">دخول الإدارة</a></div>
+  </header>
+  <span class="spark s1">◆</span><span class="spark s2">◆</span><span class="spark s3">◆</span><span class="spark s4">◆</span>
+  <div class="hero-grid">
+   <aside class="today-card"><h3 data-ar="برنامج اليوم" data-fr="Programme du jour">برنامج اليوم</h3>
+    <div class="task"><span data-ar="مراجعة درس الدوال" data-fr="Réviser les fonctions">مراجعة درس الدوال</span><i class="bullet"></i></div>
+    <div class="task"><span data-ar="حل تمرين في الفيزياء" data-fr="Exercice de physique">حل تمرين في الفيزياء</span><i class="bullet gold"></i></div>
+    <div class="task"><span data-ar="اختبار قصير في العلوم" data-fr="Quiz de sciences">اختبار قصير في العلوم</span><i class="bullet lilac"></i></div>
+    <div class="week-label" data-ar="تقدّمك الأسبوعي" data-fr="Votre progression hebdomadaire">تقدّمك الأسبوعي</div><div class="bar"><span></span></div>
+   </aside>
+   <div class="hero-copy"><div class="eyebrow" data-ar="بكالوريا 2027 · الجزائر" data-fr="Baccalauréat 2027 · Algérie">بكالوريا 2027 · الجزائر</div>
+    <h1 data-ar="طريقك نحو النجاح يبدأ من هنا" data-fr="Ton chemin vers la réussite commence ici">طريقك نحو النجاح يبدأ من هنا</h1>
+    <p data-ar="كل ما تحتاجه للتحضير للبكالوريا في مكان واحد" data-fr="Tout ce qu’il te faut pour préparer le bac au même endroit">كل ما تحتاجه للتحضير للبكالوريا في مكان واحد</p>
+    <div class="hero-buttons"><button class="pill" onclick="document.getElementById('openAuth').click()" data-ar="ابدأ المراجعة" data-fr="Commencer">ابدأ المراجعة</button><a class="pill secondary" href="#subjects" data-ar="تصفح المواد" data-fr="Voir les matières">تصفح المواد</a></div>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="section subject-section" id="subjects"><div class="wrap">
+ <div class="section-head"><h2 data-ar="المواد الدراسية" data-fr="Les matières">المواد الدراسية</h2><p data-ar="اختر مادتك وابدأ من حيث تريد." data-fr="Choisis ta matière et commence où tu veux.">اختر مادتك وابدأ من حيث تريد.</p></div>
+ <div class="subject-grid">
+  <a class="subject-card" href="bac-math.html"><span class="subject-icon"></span><span><strong data-ar="الرياضيات" data-fr="Mathématiques">الرياضيات</strong><small data-ar="دروس، تمارين، اختبارات" data-fr="Cours, exercices, tests">دروس، تمارين، اختبارات</small></span></a>
+  <a class="subject-card" href="bac-physics.html"><span class="subject-icon"></span><span><strong data-ar="الفيزياء" data-fr="Physique">الفيزياء</strong><small data-ar="دروس، تمارين، اختبارات" data-fr="Cours, exercices, tests">دروس، تمارين، اختبارات</small></span></a>
+  <a class="subject-card" href="bac-svt.html"><span class="subject-icon"></span><span><strong data-ar="علوم الطبيعة والحياة" data-fr="Sciences naturelles">علوم الطبيعة والحياة</strong><small data-ar="دروس، تمارين، اختبارات" data-fr="Cours, exercices, tests">دروس، تمارين، اختبارات</small></span></a>
+  <a class="subject-card" href="bac-arabic.html"><span class="subject-icon"></span><span><strong data-ar="اللغة العربية" data-fr="Arabe">اللغة العربية</strong><small data-ar="دروس، تمارين، اختبارات" data-fr="Cours, exercices, tests">دروس، تمارين، اختبارات</small></span></a>
+  <a class="subject-card" href="bac-philosophy.html"><span class="subject-icon"></span><span><strong data-ar="الفلسفة" data-fr="Philosophie">الفلسفة</strong><small data-ar="دروس، تمارين، اختبارات" data-fr="Cours, exercices, tests">دروس، تمارين، اختبارات</small></span></a>
+  <a class="subject-card" href="bac-french.html"><span class="subject-icon"></span><span><strong data-ar="اللغة الفرنسية" data-fr="Français">اللغة الفرنسية</strong><small data-ar="دروس، تمارين، اختبارات" data-fr="Cours, exercices, tests">دروس، تمارين، اختبارات</small></span></a>
+  <a class="subject-card" href="bac-english.html"><span class="subject-icon"></span><span><strong data-ar="اللغة الإنجليزية" data-fr="Anglais">اللغة الإنجليزية</strong><small data-ar="دروس، تمارين، اختبارات" data-fr="Cours, exercices, tests">دروس، تمارين، اختبارات</small></span></a>
+  <a class="subject-card" href="bac-history.html"><span class="subject-icon"></span><span><strong data-ar="التاريخ والجغرافيا" data-fr="Histoire-géo">التاريخ والجغرافيا</strong><small data-ar="دروس، تمارين، اختبارات" data-fr="Cours, exercices, tests">دروس، تمارين، اختبارات</small></span></a>
+ </div>
+</div></section>
+<section class="section features-section" id="features"><div class="wrap">
+ <div class="section-head"><h2 data-ar="كل ما تحتاجه في مكان واحد" data-fr="Tout ce qu’il te faut au même endroit">كل ما تحتاجه في مكان واحد</h2><p data-ar="أربعة أقسام تغطي رحلتك نحو الامتحان." data-fr="Quatre espaces pour préparer ton examen.">أربعة أقسام تغطي رحلتك نحو الامتحان.</p></div>
+ <div class="features-grid">
+  <a class="feature-card" href="lessons.html"><h3 data-ar="الدروس" data-fr="Cours">الدروس</h3><p data-ar="ملخصات منظمة لكل وحدة." data-fr="Des résumés organisés par unité.">ملخصات منظمة لكل وحدة.</p><span data-ar="تصفح ←" data-fr="Explorer ←">تصفح ←</span></a>
+  <a class="feature-card" href="exercises.html"><h3 data-ar="التمارين" data-fr="Exercices">التمارين</h3><p data-ar="تدرّب خطوة بخطوة." data-fr="Entraîne-toi pas à pas.">تدرّب خطوة بخطوة.</p><span data-ar="تصفح ←" data-fr="Explorer ←">تصفح ←</span></a>
+  <a class="feature-card" href="tests.html"><h3 data-ar="الاختبارات" data-fr="Tests">الاختبارات</h3><p data-ar="قيّم مستواك قبل الامتحان." data-fr="Évalue ton niveau avant l’examen.">قيّم مستواك قبل الامتحان.</p><span data-ar="تصفح ←" data-fr="Explorer ←">تصفح ←</span></a>
+  <a class="feature-card" href="bac.html"><h3 data-ar="مواضيع البكالوريا" data-fr="Sujets du bac">مواضيع البكالوريا</h3><p data-ar="مواضيع سابقة مع الحلول." data-fr="Anciens sujets avec corrections.">مواضيع سابقة مع الحلول.</p><span data-ar="تصفح ←" data-fr="Explorer ←">تصفح ←</span></a>
+ </div>
+</div></section>
+<section class="personal-section" id="personal"><div class="wrap"><div class="personal-card">
+ <div class="personal-copy"><h2 data-ar="برنامجك الشخصي" data-fr="Ton programme personnel">برنامجك الشخصي</h2><p data-ar="نظّم أسبوعك، تابع تقدّمك، واجمع إنجازاتك." data-fr="Organise ta semaine, suis tes progrès et collectionne tes réussites.">نظّم أسبوعك، تابع تقدّمك، واجمع إنجازاتك.</p><a class="pill" href="schedule.html" data-ar="أنشئ برنامجك" data-fr="Créer ton programme">أنشئ برنامجك</a></div>
+ <div class="achievements"><h3 data-ar="إنجازاتك" data-fr="Tes réussites">إنجازاتك</h3><div class="badges"><div class="badge-item"><div class="medal">◆</div><span data-ar="أول درس" data-fr="Premier cours">أول درس</span></div><div class="badge-item"><div class="medal">◆</div><span data-ar="أسبوع منتظم" data-fr="Semaine régulière">أسبوع منتظم</span></div><div class="badge-item"><div class="medal">◆</div><span data-ar="أول اختبار" data-fr="Premier test">أول اختبار</span></div></div><p data-ar="تظهر هنا شاراتك كلما تقدّمت." data-fr="Tes badges apparaîtront au fil de tes progrès.">تظهر هنا شاراتك كلما تقدّمت.</p></div>
+</div></div></section>
+<section class="bottom-cta"><div class="wrap"><h2 data-ar="ابدأ رحلتك اليوم" data-fr="Commence ton parcours aujourd’hui">ابدأ رحلتك اليوم</h2><p data-ar="خطوة صغيرة كل يوم تقرّبك من النجاح." data-fr="Un petit pas chaque jour te rapproche de la réussite.">خطوة صغيرة كل يوم تقرّبك من النجاح.</p><a class="pill" href="#subjects" data-ar="تصفح المواد" data-fr="Voir les matières">تصفح المواد</a>
+ <div class="footer-row"><nav class="footer-links"><a href="#features" data-ar="الدروس" data-fr="Cours">الدروس</a><a href="#subjects" data-ar="المواد" data-fr="Matières">المواد</a><a href="#features" data-ar="الاختبارات" data-fr="Tests">الاختبارات</a></nav><div class="footer-brand"><strong>ADAM BAC DZ</strong><span data-ar="منصة تعليمية لطلاب البكالوريا في الجزائر" data-fr="Plateforme éducative pour les candidats au bac en Algérie">منصة تعليمية لطلاب البكالوريا في الجزائر</span><small class="creator-credit">Créé par Adam Benyettou</small></div></div>
+</div></section>
+<div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+ <section class="auth-panel">
+  <button class="auth-close" id="closeAuth" aria-label="Close">×</button>
+  <div class="auth-brand"><div class="logo">AB</div><h2 id="authTitle" data-ar="مرحباً بك في ADAM BAC DZ" data-fr="Bienvenue sur ADAM BAC DZ">مرحباً بك في ADAM BAC DZ</h2><p data-ar="ادخل إلى حسابك أو أنشئ حساباً جديداً لبدء تجربتك المجانية." data-fr="Connecte-toi ou crée un compte pour commencer ton essai gratuit.">ادخل إلى حسابك أو أنشئ حساباً جديداً لبدء تجربتك المجانية.</p></div>
+  <div class="auth-tabs" role="tablist"><button type="button" id="loginTab" class="active" data-ar="تسجيل الدخول" data-fr="Connexion">تسجيل الدخول</button><button type="button" id="signupTab" data-ar="حساب جديد" data-fr="Créer un compte">حساب جديد</button></div>
+  <div class="auth-message" id="authMessage" role="status"></div>
+  <form class="auth-form" id="studentAuthForm">
+   <label><span data-ar="البريد الإلكتروني" data-fr="Adresse e-mail">البريد الإلكتروني</span><input id="studentEmail" type="email" required maxlength="254" autocomplete="email" placeholder="name@example.com" dir="ltr"></label>
+   <label><span data-ar="كلمة المرور" data-fr="Mot de passe">كلمة المرور</span><input id="studentPassword" type="password" required minlength="8" maxlength="72" autocomplete="current-password" placeholder="••••••••" dir="ltr"></label>
+   <button class="auth-submit" id="authSubmit" type="submit" data-ar="دخول إلى حسابي" data-fr="Se connecter">دخول إلى حسابي</button>
+   <p class="auth-note" id="authNote" data-ar="التجربة المجانية مدتها 7 أيام، مرة واحدة لكل بريد إلكتروني. لا نرسل رسالة لتأكيد البريد." data-fr="Essai gratuit de 7 jours, une seule fois par adresse e-mail. Aucun e-mail de confirmation ne sera envoyé.">التجربة المجانية مدتها 7 أيام، مرة واحدة لكل بريد إلكتروني. لا نرسل رسالة لتأكيد البريد.</p>
+  </form>
+ </section>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="student-profile.js" defer></script>
+<script src="app.js" defer></script>
+<script src="whatsapp.js" defer></script>
+</body></html>

@@ -1,0 +1,5 @@
+// أضف أسئلتك هنا: "المادة|رقم الوحدة": [[السؤال, [الخيارات], رقم الصحيح, الشرح]]
+window.AB_QCM={
+"math|0":[["مشتقة x³ هي:",["3x²","x²","3x"],0,"(xⁿ)′ = n·xⁿ⁻¹"],["إذا كانت f′ موجبة على مجال فإن f:",["متناقصة","متزايدة","ثابتة"],1,"إشارة المشتقة تحدد اتجاه التغير."],["دالة قابلة للاشتقاق عند a تكون:",["مستمرة عند a","غير معرفة عند a","ثابتة"],0,"الاشتقاق يقتضي الاستمرارية، والعكس ليس دائماً."]],
+"math|1":[["قيمة e⁰ هي:",["0","1","e"],1,"e⁰ = 1"],["مشتقة eˣ هي:",["x·eˣ⁻¹","eˣ","1/x"],1,"الأسية تساوي مشتقتها."],["ln(1) يساوي:",["1","0","e"],1,"لأن e⁰ = 1"]]};
+window.abQuiz=(box,list)=>{box.innerHTML='';list.forEach(([q,opts,ok,why])=>{const d=document.createElement('div');d.innerHTML=`<p><strong>${q}</strong></p>`;const out=document.createElement('p');opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o;b.style.cssText='margin:4px;padding:8px 14px;border-radius:9px;border:1px solid #8886;background:transparent;color:inherit;font:inherit;cursor:pointer';b.onclick=()=>out.textContent=(i===ok?'✓ صحيح. ':'✗ خطأ. ')+why;d.append(b)});d.append(out);box.append(d)})};

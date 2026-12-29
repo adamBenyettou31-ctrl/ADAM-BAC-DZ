@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="cloud-progress.js"></script>
+
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الاشتراك والتفعيل | ADAM BAC DZ</title>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="portal.css">
+<style>
+:root{--sub-gold:#f4ca3e;--sub-blue:#281753;--sub-line:var(--ab-line)}
+.sub-wrap{max-width:980px;margin:auto;padding:28px 16px 100px}.sub-head{margin-bottom:22px}.sub-head h1{margin:0 0 8px}.sub-head p{color:var(--ab-muted);margin:0;line-height:1.9}
+.sub-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.sub-card{background:var(--ab-surface);border:1px solid var(--sub-line);border-radius:20px;padding:22px;margin-top:16px;box-shadow:0 10px 30px #00000012}.sub-card h2{margin:0 0 9px;font-size:20px}.sub-muted{color:var(--ab-muted);line-height:1.9}.sub-label{display:block;font-weight:700;margin:14px 0 7px}.sub-input,.sub-select{display:block;width:100%;box-sizing:border-box;padding:14px 15px;border:1px solid var(--sub-line);border-radius:13px;background:var(--ab-surface-2);color:var(--ab-ink);font:inherit;outline:none}.sub-input:focus,.sub-select:focus{border-color:#80b8ff;box-shadow:0 0 0 3px #80b8ff24}.sub-row{display:flex;gap:10px;align-items:center}.sub-btn{border:0;border-radius:13px;padding:13px 18px;background:linear-gradient(135deg,#7040bd,#925fe0);color:#fff;font:inherit;font-weight:800;cursor:pointer}.sub-btn:disabled{opacity:.55;cursor:wait}.sub-btn.secondary{background:var(--ab-surface-2);color:var(--ab-ink);border:1px solid var(--sub-line)}.sub-btn.full{width:100%;margin-top:14px}.sub-notice{padding:13px 15px;border-radius:12px;margin-top:13px;line-height:1.8;white-space:pre-wrap}.sub-notice.info{background:#7650b31c;border:1px solid #9b7ce655}.sub-notice.ok{background:#16a34a18;border:1px solid #22c55e66}.sub-notice.err{background:#dc262618;border:1px solid #ef444455}.sub-status{display:flex;justify-content:space-between;gap:15px;align-items:center;background:linear-gradient(120deg,#352064,#281753);color:#fff;border-radius:18px;padding:20px;margin-top:15px}.sub-status strong{font-size:20px}.sub-pill{border-radius:999px;padding:6px 11px;background:#f4ca3e;color:#241346;font-weight:800;font-size:13px}.sub-admin{margin-top:26px;border-top:1px solid var(--sub-line);padding-top:22px}.sub-admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sub-code-output{min-height:116px;direction:ltr;text-align:left;font-family:monospace;letter-spacing:1px}.sub-table-wrap{overflow-x:auto;margin-top:14px}.sub-table{width:100%;border-collapse:collapse;min-width:600px}.sub-table th,.sub-table td{padding:11px;border-bottom:1px solid var(--sub-line);text-align:right}.sub-table th{color:var(--ab-muted);font-size:13px}.sub-table td{font-size:14px}.sub-tag{display:inline-block;border-radius:999px;padding:4px 9px;background:var(--ab-surface-2);font-size:12px}.sub-foot{font-size:13px;color:var(--ab-muted);line-height:1.9;margin-top:18px}
+@media(max-width:720px){.sub-grid,.sub-admin-grid{grid-template-columns:1fr}.sub-status{align-items:flex-start;flex-direction:column}.sub-row{flex-direction:column;align-items:stretch}.sub-row .sub-btn{width:100%}.sub-card{padding:17px}}
+body.sub-role-pending .sub-wrap{visibility:hidden!important}
+body.ab-admin-mode .sub-wrap{max-width:1060px}
+body.ab-admin-mode .sub-admin{margin-top:0;border-top:0;padding-top:0}
+body.ab-admin-mode .sub-admin-grid{grid-template-columns:1fr 1fr}
+@media(max-width:720px){body.ab-admin-mode .sub-admin-grid{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="portal-background.css?v=20261228-admin-purple-v3">
+</head>
+<body>
+<main class="sub-wrap">
+  <header id="studentSubHeader" class="sub-head sub-student-only"><span class="ab-kicker">ADAM BAC DZ</span><h1 class="ab-page-title">الاشتراك وتفعيل الحساب</h1><p>حسابك مرتبط ببريدك الإلكتروني. أدخل كود الاشتراك لتعود إلى الدراسة مع الاحتفاظ بكل تقدمك السابق.</p></header>
+
+  <section class="sub-card sub-student-only" id="studentStatusCard">
+    <h2>حالة اشتراكك</h2>
+    <div id="subStatus" class="sub-muted">جارٍ تحميل حالة الاشتراك…</div>
+  </section>
+
+  <div class="sub-grid sub-student-only">
+    <section class="sub-card">
+      <h2>تفعيل الاشتراك بكود</h2>
+      <p class="sub-muted">أنت داخل حسابك بالفعل. أدخل كود الاشتراك الجديد لتجديد المدة على الحساب نفسه.</p>
+      <label class="sub-label" for="activationCode">كود التفعيل</label>
+      <input id="activationCode" class="sub-input" type="text" autocomplete="off" spellcheck="false" placeholder="ADAM-XXXX-XXXX-XXXX-XXXX" maxlength="24" dir="ltr">
+      <button id="redeemBtn" class="sub-btn full" type="button">تفعيل الاشتراك</button>
+      <div id="redeemMessage" aria-live="polite"></div>
+    </section>
+
+    <section class="sub-card">
+      <h2>كيف تحصل على كود؟</h2>
+      <p class="sub-muted">تواصل مع إدارة ADAM BAC DZ للحصول على كود خاص بك. بعد إدخاله بنجاح، ستظهر مدة الاشتراك وتاريخ انتهائه في حسابك.</p>
+      <div class="sub-notice info">لا تشارك كودك مع الآخرين. بمجرد استعماله يصبح مرتبطاً بالحساب الذي فعّله ولا يمكن استعماله مرة ثانية.</div>
+    </section>
+  </div>
+
+  <header id="adminHeader" class="sub-head" hidden><span class="ab-kicker">ADAM BAC DZ · ADMIN</span><h1 class="ab-page-title">إدارة الاشتراكات والأكواد</h1><p>أنشئ أكواد التفعيل، حدّد مدتها، وتابع حالة استخدامها من مكان واحد.</p></header>
+  <section id="adminPanel" class="sub-card sub-admin" hidden>
+    <h2>أكواد التفعيل</h2>
+    <p class="sub-muted">أنشئ الأكواد ووزّعها على التلاميذ. يمكنك متابعة الأكواد المتاحة والمستخدمة والمنتهية من السجل أدناه.</p>
+    <div class="sub-admin-grid">
+      <div><label class="sub-label" for="codeDuration">مدة الاشتراك</label><select id="codeDuration" class="sub-select"><option value="7">7 أيام — كود البداية</option><option value="30">شهر واحد</option><option value="60">شهران</option><option value="90">3 أشهر</option><option value="365">سنة واحدة</option></select></div>
+      <div><label class="sub-label" for="codeCount">عدد الأكواد</label><select id="codeCount" class="sub-select"><option value="1">كود واحد</option><option value="5">5 أكواد</option><option value="10">10 أكواد</option><option value="20">20 كوداً</option><option value="50">50 كوداً</option></select></div>
+    </div>
+    <button id="generateBtn" class="sub-btn full" type="button">إنشاء كود اشتراك</button>
+    <label class="sub-label" for="generatedCodes">الأكواد الجديدة — انسخها واحتفظ بها</label>
+    <textarea id="generatedCodes" class="sub-input sub-code-output" readonly placeholder="ستظهر الأكواد هنا بعد إنشائها"></textarea>
+    <button id="copyCodesBtn" class="sub-btn secondary full" type="button">نسخ الكود</button>
+    <div id="adminMessage" aria-live="polite"></div>
+    <div class="sub-table-wrap"><table class="sub-table"><thead><tr><th>الكود</th><th>المدة</th><th>الحالة</th><th>الحساب المستخدم</th><th>تاريخ الاستخدام</th></tr></thead><tbody id="codeRows"><tr><td colspan="5">جارٍ تحميل السجل…</td></tr></tbody></table></div>
+  </section>
+
+  <p class="sub-foot sub-student-only">لا يتجدد الاشتراك تلقائياً. لا تطلب المنصة كلمة مرورك أو بيانات بطاقتك البنكية لتفعيل كود. عند وجود مشكلة في كودك، تواصل مع الإدارة وأرسل لهم الكود الجزئي الظاهر في سجلّك فقط.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="portal.js"></script><script src="student-profile.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id), db=window.supabase.createClient(window.ADAM_SUPABASE_URL,window.ADAM_SUPABASE_ANON_KEY);
+let sessionUser=null, isAdmin=false;
+const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function message(el,text,type='info'){el.className='sub-notice '+type;el.textContent=text;}
+function normalizeCode(value){return String(value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
+async function sha256(value){if(!window.crypto?.subtle)throw new Error('يلزم فتح الموقع عبر اتصال HTTPS لتفعيل الأكواد بأمان.');const bytes=new TextEncoder().encode(value);const digest=await crypto.subtle.digest('SHA-256',bytes);return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');}
+function makeCode(){const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);let raw=[...bytes].map(b=>alphabet[b%alphabet.length]).join('');return 'ADAM-'+raw.slice(0,4)+'-'+raw.slice(4,8)+'-'+raw.slice(8,12)+'-'+raw.slice(12,16);}
+async function loadStatus(){
+ if(!sessionUser){$('subStatus').innerHTML='<div class="sub-status"><div><strong>يلزم تسجيل الدخول</strong><div>سجّل الدخول ببريدك الإلكتروني وكلمة المرور أولاً.</div></div><span class="sub-pill">غير مسجل</span></div>';return}
+ const {data,error}=await db.from('subscriptions').select('expires_at').eq('user_id',sessionUser.id).maybeSingle();
+ if(error){$('subStatus').textContent='تعذر تحميل حالة الاشتراك: '+error.message;return}
+ const expires=data?.expires_at?new Date(data.expires_at):null, now=new Date();
+ if(expires&&expires>now){const days=Math.max(1,Math.ceil((expires-now)/86400000));$('subStatus').innerHTML=`<div class="sub-status"><div><strong>اشتراكك مفعل</strong><div>صالح إلى ${escapeHtml(expires.toLocaleDateString('ar-DZ'))} — متبقٍ ${days} يوماً</div></div><span class="sub-pill">مفعّل</span></div>`;}
+ else {$('subStatus').innerHTML='<div class="sub-status"><div><strong>الاشتراك غير مفعّل أو منتهٍ</strong><div>أدخل كوداً جديداً للعودة إلى الدراسة. حسابك وتقدمك لا يُحذفان.</div></div><span class="sub-pill">بانتظار التفعيل</span></div>';}
+}
+async function redeem(){
+ const raw=normalizeCode($('activationCode').value);
+ if(!sessionUser){message($('redeemMessage'),'سجّل الدخول إلى حسابك أولاً.','err');location.replace('index.html');return}
+ if(raw.length!==20){message($('redeemMessage'),'تحقق من الكود. يجب أن يكون بالشكل ADAM-XXXX-XXXX-XXXX-XXXX.','err');return}
+ const btn=$('redeemBtn');btn.disabled=true;btn.textContent='جارٍ التحقق من الكود…';$('redeemMessage').textContent='';
+ try{
+  const hash=await sha256(raw);const {data,error}=await db.rpc('redeem_subscription_code',{p_code_hash:hash});if(error)throw error;if(!data?.success)throw new Error('لم يؤكد النظام تفعيل الكود.');
+  $('activationCode').value='';message($('redeemMessage'),'تم تفعيل الاشتراك على حسابك بنجاح! '+(data?.expires_at?'ينتهي في '+new Date(data.expires_at).toLocaleDateString('ar-DZ'):''),'ok');await loadStatus();
+  setTimeout(()=>location.replace('dashboard.html'),900);
+ }catch(e){const rawMsg=String(e?.message||e||'');let msg='تعذر تفعيل الكود. تحقق منه أو تواصل مع الإدارة.';if(/used|استعمل|مستخدم/i.test(rawMsg))msg='هذا الكود استُعمل من قبل ولا يمكن استعماله مرة ثانية.';else if(/expired|منتهي|انتهت/i.test(rawMsg))msg='انتهت صلاحية هذا الكود.';else if(/invalid|غير صحيح|not found/i.test(rawMsg))msg='الكود غير صحيح. راجع الحروف والأرقام وحاول مجدداً.';else if(rawMsg)msg+=' التفاصيل: '+rawMsg;message($('redeemMessage'),msg,'err');
+ }finally{btn.disabled=false;btn.textContent='تفعيل الاشتراك'}
+}
+async function loadCodes(){
+ const {data,error}=await db.rpc('admin_list_subscription_codes');if(error){$('codeRows').innerHTML=`<tr><td colspan="5">تعذر تحميل السجل: ${escapeHtml(error.message)}</td></tr>`;return}
+ if(!data?.length){$('codeRows').innerHTML='<tr><td colspan="5">لم تنشئ أكواداً بعد.</td></tr>';return}
+ $('codeRows').innerHTML=data.map(x=>{const used=!!x.used_at;const expired=x.redeem_before&&new Date(x.redeem_before)<new Date()&&!used;return `<tr><td dir="ltr">••••-${escapeHtml(x.code_tail)}</td><td>${Number(x.duration_days)} يوم</td><td><span class="sub-tag">${used?'مستخدم':expired?'منتهي':'متاح'}</span></td><td>${escapeHtml(x.used_email||'دخول بكود')}</td><td>${x.used_at?escapeHtml(new Date(x.used_at).toLocaleDateString('ar-DZ')):'—'}</td></tr>`}).join('');
+}
+async function generateCodes(){
+ const btn=$('generateBtn'),days=Number($('codeDuration').value),count=Number($('codeCount').value);btn.disabled=true;btn.textContent='جارٍ إنشاء الأكواد…';$('generatedCodes').value='';$('adminMessage').textContent='';const created=[];
+ try{for(let i=0;i<count;i++){const code=makeCode(),hash=await sha256(normalizeCode(code)),tail=code.slice(-4);const {error}=await db.rpc('admin_create_subscription_code',{p_code_hash:hash,p_code_tail:tail,p_duration_days:days});if(error)throw error;created.push(code);$('generatedCodes').value=created.join('\n');}
+  message($('adminMessage'),`تم إنشاء ${created.length} كود بنجاح. انسخها الآن واحتفظ بها؛ لن تظهر كاملة مرة أخرى.`,'ok');await loadCodes();
+ }catch(e){$('generatedCodes').value=created.join('\n');message($('adminMessage'),`تم إنشاء ${created.length} كود قبل حدوث الخطأ. انسخ الأكواد الظاهرة. التفاصيل: ${e?.message||e}`,'err');await loadCodes();}
+ finally{btn.disabled=false;btn.textContent='إنشاء كود اشتراك'}
+}
+async function init(){
+ document.body.classList.add('sub-role-pending');
+ const {data,error}=await db.auth.getSession();sessionUser=data?.session?.user||null;if(error)console.warn('تعذر استرجاع الجلسة:',error);
+ if(sessionUser){try{const {data:admin,error:adminError}=await db.rpc('is_subscription_admin');isAdmin=!adminError&&admin===true;}catch{isAdmin=false}}
+ if(!sessionUser){location.replace('index.html');return}
+ if(isAdmin){
+  document.body.classList.add('ab-admin-mode');
+  document.title='إدارة الاشتراكات والأكواد | ADAM BAC DZ';
+  $('adminHeader').hidden=false;
+  document.querySelectorAll('.sub-student-only').forEach(el=>{el.hidden=true});
+  $('adminPanel').hidden=false;
+  $('generateBtn').addEventListener('click',generateCodes);
+  $('copyCodesBtn').addEventListener('click',async()=>{const value=$('generatedCodes').value;if(!value){message($('adminMessage'),'لا توجد أكواد لنسخها بعد.','err');return}try{await navigator.clipboard.writeText(value);message($('adminMessage'),'تم نسخ الكود/الأكواد. كل كود يفعّل حساباً واحداً فقط.','ok')}catch{$('generatedCodes').select();message($('adminMessage'),'حدد الأكواد وانسخها باستخدام Ctrl+C.','info')}});
+  await loadCodes();
+  document.body.classList.remove('sub-role-pending');
+  return;
+ }
+ $('redeemBtn').addEventListener('click',redeem);$('activationCode').addEventListener('keydown',e=>{if(e.key==='Enter')redeem()});await loadStatus();
+ document.body.classList.remove('sub-role-pending');
+}
+init().catch(e=>{console.error(e);message($('redeemMessage'),'تعذر تحميل صفحة الاشتراك: '+(e?.message||e),'err')});
+})();
+</script>
+<script src="whatsapp.js" defer></script>
+</body></html>

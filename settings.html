@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="cloud-progress.js"></script>
+
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17243b"><title>إعدادات التلميذ | ADAM BAC DZ</title>
+<link rel="stylesheet" href="portal.css">
+<style>
+.page-wrap{max-width:1050px;margin:auto;padding:28px 30px 60px}
+.page-card{background:var(--ab-surface);border:1px solid var(--ab-line);border-radius:19px;padding:22px;margin-top:16px;box-shadow:var(--ab-shadow,none);color:var(--ab-ink)}
+.page-card h2{font-size:17px;margin:0 0 7px;color:var(--ab-ink)}
+.muted,.hint{font-size:12px;color:var(--ab-muted);line-height:1.9}
+.save-btn{border:1px solid var(--ab-blue);border-radius:11px;padding:12px 22px;background:var(--ab-blue);color:white;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;font-weight:800;color:var(--ab-ink)}
+.field input,.field select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--ab-line);border-radius:11px;background:var(--ab-surface-2);color:var(--ab-ink);font:inherit}
+.field input[readonly]{opacity:.8}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+.status{font-size:12px;color:var(--ab-green);min-height:22px}
+.theme-options{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.theme-choice{border:1px solid var(--ab-line);border-radius:13px;padding:12px 18px;background:var(--ab-surface-2);color:var(--ab-ink);font:inherit;font-size:12px;font-weight:900;cursor:pointer}
+.theme-choice.active{border-color:var(--ab-green);background:var(--ab-green-soft);color:var(--ab-green)}
+@media(max-width:650px){.page-wrap{padding:18px 13px 42px}.grid{grid-template-columns:1fr}.page-card{padding:17px}}
+</style><link rel="stylesheet" href="portal-background.css?v=20261228-admin-purple-v3">
+</head>
+<body>
+<main class="page-wrap">
+<header class="page-head"><span class="ab-kicker">STUDENT SETTINGS</span><h1 class="ab-page-title">إعدادات التلميذ</h1><p class="ab-page-subtitle">إدارة معلومات حسابك وأمان كلمة المرور.</p></header>
+<section class="page-card">
+ <h2>المعلومات الشخصية</h2><p class="muted">يمكنك تعديل اسمك ولقبك وشعبتك. البريد الإلكتروني مرتبط بحساب تسجيل الدخول.</p>
+ <form id="profileForm">
+  <div class="grid">
+   <div class="field"><label for="firstName">الاسم</label><input id="firstName" maxlength="40" required placeholder="أدخل اسمك"></div>
+   <div class="field"><label for="lastName">اللقب</label><input id="lastName" maxlength="40" required placeholder="أدخل لقبك"></div>
+   <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" readonly></div>
+   <div class="field"><label for="branch">الشعبة</label><select id="branch" required><option value="">اختر شعبتك</option><option>علوم تجريبية / Sciences expérimentales</option><option>رياضيات / Mathématiques</option><option>تقني رياضي / Technique mathématique</option><option>تسيير واقتصاد / Gestion et économie</option><option>آداب وفلسفة / Lettres et philosophie</option><option>لغات أجنبية / Langues étrangères</option></select></div>
+   <div class="field"><label for="registeredAt">تاريخ التسجيل في ADAM BAC DZ</label><input id="registeredAt" readonly value="—"></div>
+  </div>
+  <div class="actions"><button class="save-btn" type="submit" id="saveProfile">حفظ التغييرات</button><span class="status" id="profileStatus" aria-live="polite"></span></div>
+ </form>
+</section>
+<section class="page-card">
+ <h2>استعادة كلمة المرور</h2><p class="muted">إذا نسيت كلمة المرور، أرسل رابط إعادة التعيين إلى بريدك الإلكتروني. افتح الرسالة واتبع التعليمات لاختيار كلمة مرور جديدة.</p>
+ <div class="actions"><button type="button" class="save-btn" id="resetPassword">إرسال رابط إعادة تعيين كلمة المرور</button><span class="status" id="passwordStatus" aria-live="polite"></span></div>
+</section>
+<section class="page-card">
+ <h2>المظهر</h2><p class="muted">اختر الوضع الذي يناسبك، وسيُحفظ اختيارك على هذا الجهاز.</p>
+ <div class="theme-options"><button type="button" class="theme-choice" id="light-choice">☀ الوضع النهاري</button><button type="button" class="theme-choice" id="dark-choice">☾ الوضع الليلي</button></div><p class="hint" id="theme-status" aria-live="polite"></p>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="portal.js" defer></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let db=null,user=null,bootReady=false;
+function setSettingTheme(t){try{localStorage.setItem('adam_bac_theme',t);localStorage.setItem('adam_bac_portal_dark',t==='dark'?'1':'0')}catch(e){}document.documentElement.dataset.abTheme=t;document.body.classList.toggle('ab-theme-dark',t==='dark');document.body.classList.toggle('ab-theme-light',t!=='dark');$('light-choice').classList.toggle('active',t==='light');$('dark-choice').classList.toggle('active',t==='dark');$('theme-status').textContent=t==='dark'?'تم تفعيل الوضع الليلي.':'تم تفعيل الوضع النهاري.';}
+$('light-choice').onclick=()=>setSettingTheme('light');$('dark-choice').onclick=()=>setSettingTheme('dark');
+let initialTheme='light';try{initialTheme=localStorage.getItem('adam_bac_theme')||(localStorage.getItem('adam_bac_portal_dark')==='1'?'dark':'light')}catch(e){}setSettingTheme(initialTheme);
+function showStatus(id,msg,error=false){$(id).textContent=msg;$(id).style.color=error?'#d9483b':'var(--ab-green)'}
+function friendlyError(e){const code=e?.code?` [${e.code}]`:'';const msg=e?.message||e?.error_description||'خطأ غير معروف';return msg+code}
+async function loadProfileRecord(){
+  // دعم قواعد البيانات الحديثة والقديمة التي قد لا تحتوي على أعمدة الاسم واللقب بعد.
+  const extended=await db.from('profiles').select('full_name,first_name,last_name,branch,created_at').eq('id',user.id).maybeSingle();
+  if(!extended.error)return extended.data||{};
+  console.warn('تعذر تحميل الأعمدة الإضافية في profiles، ستتم قراءة الأعمدة الأساسية:',extended.error);
+  const basic=await db.from('profiles').select('full_name,branch,created_at').eq('id',user.id).maybeSingle();
+  if(basic.error){console.warn('تعذر قراءة profiles:',basic.error);return {}}
+  return basic.data||{};
+}
+async function boot(){
+  const save=$('saveProfile');save.disabled=true;
+  try{
+    if(!window.supabase?.createClient)throw new Error('تعذر تحميل مكتبة الاتصال بـ Supabase. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.');
+    if(!window.ADAM_SUPABASE_URL||!window.ADAM_SUPABASE_ANON_KEY)throw new Error('بيانات اتصال Supabase غير مكتملة في config.js.');
+    db=window.supabase.createClient(ADAM_SUPABASE_URL,ADAM_SUPABASE_ANON_KEY);
+    const {data,error}=await db.auth.getSession();
+    if(error)throw error;
+    if(!data.session){location.replace('index.html');return}
+    user=data.session.user;
+    $('email').value=user.email||'';
+    const p=await loadProfileRecord();
+    const meta=user.user_metadata||{};
+    const full=meta.full_name||p.full_name||'';
+    $('firstName').value=meta.first_name||p.first_name||full.split(' ')[0]||'';
+    $('lastName').value=meta.last_name||p.last_name||full.split(' ').slice(1).join(' ')||'';
+    $('branch').value=meta.branch||p.branch||'';
+    const registered=user.created_at||p.created_at;
+    $('registeredAt').value=registered?new Intl.DateTimeFormat('ar-DZ',{dateStyle:'long'}).format(new Date(registered)):'—';
+    bootReady=true;save.disabled=false;
+    db.auth.onAuthStateChange((_event,session)=>{if(!session)location.replace('index.html')});
+  }catch(e){console.error('Settings boot error:',e);showStatus('profileStatus','تعذر تهيئة صفحة الإعدادات: '+friendlyError(e),true)}
+}
+async function syncProfileRow(payload){
+  // التحديث أولاً لأن صف التلميذ يُنشأ تلقائياً عند التسجيل في أغلب نسخ المشروع.
+  let result=await db.from('profiles').update(payload).eq('id',user.id).select('id').maybeSingle();
+  if(result.error && ('first_name' in payload || 'last_name' in payload)){
+    console.warn('تعذر مزامنة الأعمدة الإضافية، نجرب الأعمدة الأساسية:',result.error);
+    result=await db.from('profiles').update({full_name:payload.full_name,branch:payload.branch}).eq('id',user.id).select('id').maybeSingle();
+  }
+  if(result.error)throw result.error;
+  if(result.data)return {synced:true};
+  // لا يوجد صف بعد: محاولة إنشائه، مع دعم المخطط القديم أيضاً.
+  let inserted=await db.from('profiles').insert(payload).select('id').maybeSingle();
+  if(inserted.error && ('first_name' in payload || 'last_name' in payload)){
+    console.warn('تعذر إدراج الأعمدة الإضافية، نجرب الأعمدة الأساسية:',inserted.error);
+    inserted=await db.from('profiles').insert({id:user.id,full_name:payload.full_name,branch:payload.branch}).select('id').maybeSingle();
+  }
+  if(inserted.error)throw inserted.error;
+  return {synced:true};
+}
+$('profileForm').onsubmit=async e=>{
+  e.preventDefault();const b=$('saveProfile');
+  if(!bootReady||!db||!user){showStatus('profileStatus','لم يكتمل تحميل الحساب بعد. أعد تحميل الصفحة وحاول مجدداً.',true);return}
+  b.disabled=true;showStatus('profileStatus','جارٍ حفظ المعلومات في الحساب...');
+  try{
+    const first=$('firstName').value.trim(),last=$('lastName').value.trim(),branch=$('branch').value;
+    if(!first||!last||!branch)throw new Error('أكمل الاسم واللقب والشعبة قبل الحفظ.');
+    const full=first+' '+last;
+    const metadata={full_name:full,first_name:first,last_name:last,branch};
+    const {data:authData,error:authError}=await db.auth.updateUser({data:metadata});
+    if(authError)throw authError;
+    if(authData?.user)user=authData.user;
+    else user={...user,user_metadata:{...(user.user_metadata||{}),...metadata}};
+    let profileWarning='';
+    const payload={id:user.id,full_name:full,first_name:first,last_name:last,branch};
+    try{await syncProfileRow(payload);}
+    catch(profileError){
+      console.error('Profile table sync error:',profileError);
+      profileWarning=' حُفظت بياناتك في حساب الدخول، لكن لم تتم مزامنتها مع جدول profiles. شغّل ملف student-profile-settings.sql في Supabase ثم احفظ مجدداً. تفاصيل الخطأ: '+friendlyError(profileError);
+    }
+    showStatus('profileStatus','تم حفظ بيانات الحساب بنجاح.'+profileWarning,!!profileWarning);
+  }catch(err){console.error('Profile save error:',err);showStatus('profileStatus','فشل حفظ البيانات: '+friendlyError(err),true)}
+  finally{b.disabled=false}
+};
+$('resetPassword').onclick=async()=>{
+  const b=$('resetPassword');if(!db||!user){showStatus('passwordStatus','لم يتم تحميل الحساب بعد.',true);return}
+  b.disabled=true;showStatus('passwordStatus','جارٍ إرسال الرابط...');
+  try{const {error}=await db.auth.resetPasswordForEmail(user.email,{redirectTo:new URL('reset-password.html',location.href).href});if(error)throw error;showStatus('passwordStatus','تم إرسال رابط إعادة التعيين إلى بريدك الإلكتروني.')}
+  catch(e){console.error(e);showStatus('passwordStatus','تعذر إرسال الرابط: '+friendlyError(e),true)}finally{b.disabled=false}
+};
+boot();
+</script><script src="whatsapp.js" defer></script>
+</body></html>

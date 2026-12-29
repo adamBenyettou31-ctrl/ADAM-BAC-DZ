@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="cloud-progress.js"></script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111a2c">
+<title>مواضيع البكالوريا | ADAM BAC DZ</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="portal.css">
+<link rel="stylesheet" href="kit.css">
+<style>
+/* BAC archive interface inspired by the supplied reference */
+.bac-archive{--ba-hero:#1d2e4d;--ba-card:#17233d;--ba-panel:#151f36;--ba-soft:#31425f;--ba-line:#2b3955;--ba-text:#f1f5ff;--ba-muted:#aab7d0;--ba-blue:#8bbcff;--ba-gold:#efb940;--ba-green:#9bd0b5;max-width:1240px;margin:0 auto;padding:28px 24px 76px;color:var(--ba-text)}
+.bac-archive *{box-sizing:border-box}
+.ba-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#203451 0%,#1b2b49 55%,#1c3152 100%);border:1px solid #2c3b59;border-radius:24px;padding:32px 34px 28px;margin-bottom:22px;box-shadow:0 16px 34px #07101f22}
+.ba-hero:before{content:"";position:absolute;inset:-70px auto auto -48px;width:210px;height:210px;border:20px solid #ffffff09;border-radius:50%;pointer-events:none}
+.ba-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;position:relative;z-index:1}
+.ba-date{color:#f5c951;font-weight:800;font-size:14px;letter-spacing:.4px;direction:ltr;text-align:right}
+.ba-title{font:800 clamp(27px,4vw,42px)/1.35 'AB Display','AB Body',Tahoma,sans-serif;margin:5px 0 2px;color:#f7f9ff}
+.ba-subtitle{color:#bdc9dd;font-size:13px;margin:0;line-height:1.9}
+.ba-hero-icon{width:68px;height:68px;border-radius:19px;background:#ffffff12;display:grid;place-items:center;color:#f5c951;font-size:31px;flex:none;border:1px solid #ffffff0d}
+.ba-hero-bottom{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:stretch;margin-top:26px;position:relative;z-index:1}
+.ba-stat{background:#ffffff16;border:1px solid #ffffff0b;border-radius:19px;padding:13px 17px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px}
+.ba-stat strong{display:block;font-size:20px;color:#fff;line-height:1.2;font-weight:900;font-variant-numeric:tabular-nums}
+.ba-stat span{display:block;color:#b9c5d9;font-size:11px;margin-top:3px}
+.ba-stat-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#f2c24b;background:#ffffff13;font-size:19px;flex:none}
+.ba-stat.done .ba-stat-icon{color:#a9d8ba}
+.ba-random{border:0;border-radius:16px;background:var(--ba-gold);color:#171e2c;padding:0 18px;min-width:158px;font:800 13px 'AB Body',Tahoma,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;box-shadow:0 6px 14px #0002;transition:transform .15s,filter .15s}
+.ba-random:hover{transform:translateY(-2px);filter:brightness(1.04)}
+.ba-filter-panel{background:var(--ba-panel);border:1px solid var(--ba-line);border-radius:21px;padding:19px 20px 16px;margin-bottom:18px}
+.ba-filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.ba-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.ba-field label{font-size:12px;font-weight:800;color:#dce5f5}
+.ba-field select,.ba-search{width:100%;height:52px;border:1px solid #3a4a68;border-radius:15px;background:#17233d;color:#f1f5ff;padding:0 14px;font:500 14px 'AB Body',Tahoma,sans-serif;outline:none}
+.ba-field select:focus,.ba-search:focus{border-color:#89b7f2;box-shadow:0 0 0 3px #8bbcff20}
+.ba-filter-bottom{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+.ba-tabs{display:flex;gap:4px;background:#23314c;border-radius:999px;padding:4px}
+.ba-tab{border:0;background:transparent;color:#bdc9dd;padding:9px 15px;border-radius:999px;font:700 12px 'AB Body',Tahoma,sans-serif;cursor:pointer}
+.ba-tab.active{background:#17233d;color:#fff;box-shadow:0 2px 8px #0002}
+.ba-count{color:#afbdd3;font-size:12px;font-weight:700}
+.ba-search-row{margin-top:15px}
+.ba-search{height:52px;border-radius:999px;padding:0 20px;background:#17233d}
+.ba-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ba-card{background:var(--ba-card);border:1px solid #2b3955;border-radius:21px;padding:20px 20px 15px;min-width:0;box-shadow:0 8px 18px #070e1c18;transition:transform .16s,border-color .16s}
+.ba-card:hover{transform:translateY(-2px);border-color:#53698e}
+.ba-card-head{display:flex;align-items:center;gap:12px;min-width:0}
+.ba-subject-icon{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-size:24px;flex:none;background:#243651;color:#a9c9f2}
+.ba-subject-info{min-width:0;flex:1}
+.ba-year{display:block;color:#afbdd4;font-size:11px;direction:ltr;text-align:right;margin-bottom:4px;letter-spacing:.4px}
+.ba-subject-name{color:#f1f5ff;font-size:17px;font-weight:900;line-height:1.45;white-space:normal}
+.ba-bookmark{border:1px solid #34445f;background:transparent;color:#bfcbdf;border-radius:50%;width:48px;height:48px;display:grid;place-items:center;font-size:22px;cursor:pointer;flex:none}
+.ba-bookmark.saved{color:#f1c34b;border-color:#8d7132;background:#f1c34b14}
+.ba-bookmark svg{width:21px;height:21px;display:block;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.ba-bookmark.saved svg{fill:#f1c34b22}
+.ba-doc-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
+.ba-doc{min-height:52px;border-radius:999px;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 13px;font-size:13px;font-weight:900;white-space:nowrap;transition:filter .15s,transform .15s}
+.ba-doc:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.ba-doc.paper{background:#8dbdf7;color:#101d34;border:1px solid #9dc8fb}
+.ba-doc.solution{background:#101a2b;color:#e5edf9;border:1px solid #34435e}
+.ba-doc.disabled{opacity:.45;pointer-events:none}
+.ba-card-note{font-size:10px;color:#93a5c2;line-height:1.7;margin:9px 2px 0;min-height:17px}
+.ba-card-foot{border-top:1px solid #2c3b55;margin-top:14px;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ba-train{border:0;background:transparent;color:#8ebcf4;font:800 12px 'AB Body',Tahoma,sans-serif;cursor:pointer;padding:6px 0;display:flex;align-items:center;gap:7px;text-decoration:none}
+.ba-score{border:0;background:transparent;color:#bdc9dc;font:700 12px 'AB Body',Tahoma,sans-serif;cursor:pointer;padding:6px 0;display:flex;align-items:center;gap:7px}
+.ba-score:hover,.ba-train:hover{color:#fff}
+.ba-score-input{width:155px;max-width:100%;height:38px;border:1px solid #526684;border-radius:10px;background:#101a2b;color:#fff;padding:0 10px;font:600 12px 'AB Body',Tahoma,sans-serif}
+.ba-card-result{font-size:11px;color:#a9d9bc;font-weight:800}
+.ba-empty,.ba-branch-notice{grid-column:1/-1;background:#121d31;border:1px dashed #33445f;color:#bac6d9;border-radius:20px;padding:28px 20px;text-align:center;font-size:13px;line-height:2}
+.ba-branch-notice a{display:inline-flex;margin-top:12px;padding:10px 16px;border-radius:12px;background:#8dbdf7;color:#11203a;text-decoration:none;font-weight:900}
+.ba-toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#17233d;color:#fff;border:1px solid #415677;border-radius:14px;padding:10px 16px;font-size:12px;font-weight:800;z-index:3000;box-shadow:0 10px 24px #0003;display:none}
+.ba-toast.show{display:block}
+.ba-footnote{color:#8498b7;font-size:10px;line-height:1.8;margin:14px 2px 0}
+@media(max-width:760px){.bac-archive{padding:18px 13px 78px}.ba-hero{padding:23px 20px}.ba-hero-bottom{grid-template-columns:1fr 1fr}.ba-random{grid-column:1/-1;min-height:48px}.ba-filters{grid-template-columns:1fr 1fr}.ba-filters .ba-field:first-child{grid-column:1/-1}}
+@media(max-width:560px){.ba-grid{grid-template-columns:1fr}.ba-hero-top{align-items:center}.ba-hero-icon{width:52px;height:52px;border-radius:15px}.ba-hero-bottom{gap:8px}.ba-stat{padding:11px 12px}.ba-filter-panel{padding:15px}.ba-filters{grid-template-columns:1fr 1fr;gap:10px}.ba-field select{height:47px;font-size:12px}.ba-doc{font-size:12px;min-height:48px;padding:6px 8px}.ba-card{padding:16px}}
+/* Preserve the site light-mode setting while keeping the same card layout. */
+:root[data-ab-theme=light] .bac-archive{--ba-hero:#e8eef9;--ba-card:#fff;--ba-panel:#fff;--ba-soft:#e8eef9;--ba-line:#d9e1f0;--ba-text:#1b2944;--ba-muted:#66748e;--ba-blue:#285ca7;--ba-green:#277d59}
+:root[data-ab-theme=light] .ba-hero{background:linear-gradient(135deg,#e3eaf7,#d9e4f5);border-color:#ccd8eb}
+:root[data-ab-theme=light] .ba-title,:root[data-ab-theme=light] .ba-stat strong,:root[data-ab-theme=light] .ba-subject-name{color:#1b2944}
+:root[data-ab-theme=light] .ba-subtitle,:root[data-ab-theme=light] .ba-date,:root[data-ab-theme=light] .ba-stat span{color:#5f6e87}
+:root[data-ab-theme=light] .ba-stat{background:#ffffffb8;border-color:#d5deed}
+:root[data-ab-theme=light] .ba-stat-icon{background:#edf2fb}
+:root[data-ab-theme=light] .ba-filter-panel{background:#fff}
+:root[data-ab-theme=light] .ba-field label{color:#334360}
+:root[data-ab-theme=light] .ba-field select,:root[data-ab-theme=light] .ba-search{background:#f7f9fd;color:#1d2a43;border-color:#d2dced}
+:root[data-ab-theme=light] .ba-tabs{background:#edf1f8}
+:root[data-ab-theme=light] .ba-tab{color:#64728b}
+:root[data-ab-theme=light] .ba-tab.active{background:#fff;color:#1d2a43}
+:root[data-ab-theme=light] .ba-count,:root[data-ab-theme=light] .ba-year,:root[data-ab-theme=light] .ba-card-note{color:#6d7a92}
+:root[data-ab-theme=light] .ba-card{border-color:#d8e0ee;box-shadow:0 6px 18px #1728440a}
+:root[data-ab-theme=light] .ba-subject-icon{background:#edf2fb}
+:root[data-ab-theme=light] .ba-bookmark{border-color:#d4deed;color:#60708a}
+:root[data-ab-theme=light] .ba-card-foot{border-color:#e4e9f2}
+:root[data-ab-theme=light] .ba-score{color:#66748e}
+:root[data-ab-theme=light] .ba-empty,:root[data-ab-theme=light] .ba-branch-notice{background:#f9fbff;border-color:#d6deec;color:#52617a}
+:root[data-ab-theme=light] .ba-score-input{background:#fff;color:#1d2a43;border-color:#cad5e7}
+:root[data-ab-theme=light] .ba-footnote{color:#78869d}
+</style>
+<link rel="stylesheet" href="portal-background.css?v=20261228-admin-purple-v3">
+</head>
+<body>
+<main class="bac-archive" id="m" aria-live="polite"></main>
+<div class="ba-toast" id="baToast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="portal.js"></script>
+<script src="branch-subjects.js"></script>
+<script src="kit.js"></script>
+<script>
+kit(async ({db,user,m,get,set})=>{
+ const subjects={
+  svt:{name:'علوم الطبيعة والحياة',slug:'natural-sciences',icon:'🧬',color:'#55c7a4'},
+  physics:{name:'العلوم الفيزيائية',slug:'physics',icon:'⚛',color:'#54bdd2'},
+  math:{name:'الرياضيات',slug:'math',icon:'∑',color:'#a9a4f6'},
+  arabic:{name:'اللغة العربية',slug:'arabic',icon:'▤',color:'#eabf69'},
+  french:{name:'اللغة الفرنسية',slug:'french',icon:'文',color:'#83b2f0'},
+  english:{name:'اللغة الإنجليزية',slug:'english',icon:'◎',color:'#bd9bef'},
+  history:{name:'التاريخ والجغرافيا',slug:'history-geography',icon:'▤',color:'#e6a36a'},
+  philosophy:{name:'الفلسفة',slug:'philosophy',icon:'☯',color:'#c6a0e8'},
+  islamic:{name:'العلوم الإسلامية',slug:'islamic-sciences',icon:'☾',color:'#65c7a5'},
+  technology:{name:'التكنولوجيا',slug:'technology',icon:'⚙',color:'#e3a05e'},
+  accounting:{name:'التسيير المحاسبي والمالي',slug:'accounting-financial-management',icon:'▧',color:'#7dc4b2'},
+  economics:{name:'الاقتصاد والمناجمنت',slug:'economy-management',icon:'▥',color:'#88a7df'},
+  law:{name:'القانون',slug:'law',icon:'⚖',color:'#d6a16c'},
+  thirdlang:{name:'اللغة الأجنبية الثالثة',slug:'third-foreign-language',icon:'🌍',color:'#bd9bef'}
+ };
+ const branches=[
+  {id:'se',name:'علوم تجريبية / Sciences expérimentales',label:'علوم تجريبية',route:'se'},
+  {id:'math',name:'رياضيات / Mathématiques',label:'رياضيات',route:'m'},
+  {id:'tech',name:'تقني رياضي / Technique mathématique',label:'تقني رياضي',route:'mt'},
+  {id:'economy',name:'تسيير واقتصاد / Gestion et économie',label:'تسيير واقتصاد',route:'ges'},
+  {id:'languages',name:'لغات أجنبية / Langues étrangères',label:'لغات أجنبية',route:'le'},
+  {id:'letters',name:'آداب وفلسفة / Lettres et philosophie',label:'آداب وفلسفة',route:'lp'}
+ ];
+ const direct2026={
+  math:'https://examsdz.dziriapps.com/api/pdfs/978b4802-6d68-4a63-a732-215c1889f907',
+  physics:'https://examsdz.dziriapps.com/api/pdfs/91d58022-5862-4926-97c6-ed16673b66e4',
+  svt:'https://examsdz.dziriapps.com/api/pdfs/5e076612-5883-4ddb-9de5-bfd36cb530a0',
+  arabic:'https://examsdz.dziriapps.com/api/pdfs/e415685d-c213-4884-9108-24f8ec49aa8a',
+  french:'https://examsdz.dziriapps.com/api/pdfs/db3fd1e4-3880-4b53-bde8-c54b93afd5b5',
+  english:'https://examsdz.dziriapps.com/api/pdfs/f95de047-3e73-4924-8326-0bf8ac4d309f',
+  history:'https://examsdz.dziriapps.com/api/pdfs/f017f4cf-bd48-4a15-aa2c-fd9534b8d374',
+  philosophy:'https://examsdz.dziriapps.com/api/pdfs/89e5f3d7-3c63-4254-847e-38e6a7ed007c',
+  islamic:'https://examsdz.dziriapps.com/api/pdfs/cf01d212-e499-4073-aaf4-c8165db64eca'
+ };
+ const saved=get('saved',[]),solved=get('solved',{});
+ const studentBranch=await window.AB_GET_STUDENT_BRANCH(db,user);
+ const defaultBranch=({sci:'se',math:'math',tech:'tech',economy:'economy',letters:'letters',languages:'languages'})[studentBranch]||'se';
+ let selectedBranch=defaultBranch,selectedYear='2026',selectedSubject='',activeTab='all',searchText='';
+ const years=Array.from({length:19},(_,i)=>2026-i);
+ const keyFor=(year,subject)=>`${year}${subject}`;
+ const sourcePage=(year,subject)=>`https://bacpilot.com/bac/exams/${year}/sciences-experimentales/${subjects[subject].slug}`;
+ const oldArchivePage=year=>`https://bac-algerie.net/bac${year}_Sciences-experimentales.html`;
+ const branchArchive=()=>`https://examsdz.dziriapps.com/ar/explore/bac/${selectedYear}/${branches.find(b=>b.id===selectedBranch)?.route||'se'}`;
+ const bacPilotBranch=()=>selectedBranch==='math'?'mathematiques':selectedBranch==='tech'?'technique-mathematiques':null;
+ const technologySpecialties=[
+  {slug:'technology-genie-civil',label:'الهندسة المدنية'},
+  {slug:'technology-genie-electrique',label:'الهندسة الكهربائية'},
+  {slug:'technology-genie-mecanique',label:'الهندسة الميكانيكية'},
+  {slug:'technology-genie-procedes',label:'هندسة الطرائق'}
+ ];
+ const toast=msg=>{const el=document.getElementById('baToast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2300)};
+ const title='مواضيع البكالوريا';
+ m.innerHTML=`
+  <section class="ba-hero">
+   <div class="ba-hero-top">
+    <div><div class="ba-date">2008 – 2026</div><h1 class="ba-title">${title}</h1><p class="ba-subtitle">تدرّب بمواضيع البكالوريا الأصلية من 2008 إلى 2026، واحفظ مواضيعك وسجّل نتائجك.</p></div>
+    <div class="ba-hero-icon" aria-hidden="true">▤</div>
+   </div>
+   <div class="ba-hero-bottom">
+    <div class="ba-stat done"><div><strong id="baSolvedCount">0</strong><span>تم حلها</span></div><div class="ba-stat-icon">✓</div></div>
+    <div class="ba-stat"><div><strong id="baSavedCount">0</strong><span>المحفوظات</span></div><div class="ba-stat-icon">☆</div></div>
+    <button class="ba-random" type="button" id="baRandom">⤮ اختر موضوعاً لي</button>
+   </div>
+  </section>
+  <section class="ba-filter-panel" aria-label="تصفية مواضيع البكالوريا">
+   <div class="ba-filters">
+    <div class="ba-field"><label for="baBranch">الشعبة</label><select id="baBranch">${branches.map(b=>`<option value="${b.id}">${b.name}</option>`).join('')}</select></div>
+    <div class="ba-field"><label for="baYear">السنة</label><select id="baYear">${years.map(y=>`<option value="${y}">${y}</option>`).join('')}</select></div>
+    <div class="ba-field"><label for="baSubject">المادة</label><select id="baSubject"><option value="">كل المواد</option>${Object.entries(subjects).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select></div>
+   </div>
+   <div class="ba-filter-bottom"><div class="ba-tabs" role="tablist"><button class="ba-tab active" type="button" data-tab="all">الكل</button><button class="ba-tab" type="button" data-tab="saved">المحفوظات</button><button class="ba-tab" type="button" data-tab="solved">تم حلها</button></div><span class="ba-count" id="baCount">9 مواضيع</span></div>
+   <div class="ba-search-row"><input class="ba-search" id="baSearch" type="search" placeholder="ابحث عن مادة أو سنة..." autocomplete="off" aria-label="ابحث عن مادة أو سنة"></div>
+  </section>
+  <section class="ba-grid" id="baGrid"></section>
+  <p class="ba-footnote">تفتح الملفات من مصادرها التعليمية الخارجية. للسنوات 2015–2026، تعرض صفحة المادة روابط PDF منفصلة للموضوع والتصحيح. وللسنوات الأقدم، يفتح زر الموضوع أرشيف EXAMS DZ حسب السنة، ويأخذ زر التصحيح إلى أرشيف التصحيحات المتاح من Bac Algérie؛ وقد يضم أكثر من مادة في ملف واحد.</p>`;
+ const $=id=>m.querySelector('#'+id);
+ $('baBranch').value=selectedBranch;
+ $('baYear').value=selectedYear;
+ updateSubjectOptions();
+ function isSaved(year,subject){const k=keyFor(year,subject);return saved.includes(k)||saved.includes(`${selectedBranch}|${k}`)}
+ function hasScore(year,subject){return Object.prototype.hasOwnProperty.call(solved,keyFor(year,subject))}
+ function docsFor(year,subject,technologySlug=''){
+  // For Mathematics and Technical Mathematics, open the selected subject page directly.
+  // This avoids sending students to a general branch archive after using the random picker.
+  const branchSlug=bacPilotBranch();
+  if(branchSlug && year>=2015 && year<=2026){
+   let page;
+   if(selectedBranch==='tech' && subject==='technology'){
+    page=technologySlug
+      ? `https://bacpilot.com/bac/exams/${year}/${branchSlug}/${technologySlug}`
+      : `https://bacpilot.com/bac/exams/${year}/${branchSlug}`;
+   }else{
+    const slug=subjects[subject]?.slug;
+    page=slug?`https://bacpilot.com/bac/exams/${year}/${branchSlug}/${slug}`:branchArchive();
+   }
+   return {paper:page,solution:page,training:page,kind:'branch-subject',note:selectedBranch==='tech'&&subject==='technology'?'افتح صفحة التكنولوجيا لاختيار تخصصك، أو استخدم «اختر موضوعاً لي» ليختار تخصصاً تلقائياً.':'يفتح صفحة المادة المختارة مباشرة، ومنها يمكنك عرض الموضوع والتصحيح PDF.'};
+  }
+  if(selectedBranch!=='se'){
+   const archive=branchArchive();
+   return {paper:archive,solution:archive,training:archive,kind:'branch-archive',note:'افتح أرشيف الشعبة ثم اختر المادة والسنة لعرض الموضوع والتصحيح.'};
+  }
+  if(year>=2015){
+   const page=sourcePage(year,subject);
+   return {paper:year===2026?(direct2026[subject]||page):page,solution:page,training:page,kind:'separate',note:year===2026?'الموضوع مباشر، وصفحة المصدر تحتوي رابط التصحيح PDF.':'تحتوي صفحة المصدر على رابطَي الموضوع والتصحيح PDF.'};
+  }
+  const archive=`https://examsdz.dziriapps.com/ar/explore/bac/${year}`;
+  const corrections=oldArchivePage(year);
+  return {paper:archive,solution:corrections,training:archive,kind:'archive',note:'يفتح أرشيف السنة لاختيار المادة؛ رابط التصحيح يفتح أرشيف التصحيحات المتاح لهذه الدورة.'};
+ }
+ function streamSubjectIds(){const key=selectedBranch==='se'?'sci':selectedBranch;return (window.AB_STREAMS[key]?.subjectIds||[]).filter(k=>k!=='sport').map(k=>k==='histgeo'?'history':k).filter(k=>subjects[k])}
+ function updateSubjectOptions(){const available=streamSubjectIds();if(selectedSubject&&!available.includes(selectedSubject))selectedSubject='';$('baSubject').innerHTML='<option value="">كل المواد</option>'+available.map(k=>`<option value="${k}">${subjects[k].name}</option>`).join('');$('baSubject').value=selectedSubject}
+ function availableSubjects(){return streamSubjectIds().filter(k=>!selectedSubject||selectedSubject===k)}
+ function render(){
+  const currentBranch=branches.find(b=>b.id===selectedBranch);
+  $('baSolvedCount').textContent=Object.keys(solved).length;
+  $('baSavedCount').textContent=saved.length;
+  m.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab));
+  const q=searchText.trim().toLowerCase();
+  let keys=availableSubjects().filter(k=>{
+   const s=subjects[k],id=keyFor(selectedYear,k),savedNow=isSaved(selectedYear,k),solvedNow=hasScore(selectedYear,k);
+   if(activeTab==='saved'&&!savedNow)return false;
+   if(activeTab==='solved'&&!solvedNow)return false;
+   if(q&&!`${s.name} ${selectedYear} bac ${k}`.toLowerCase().includes(q))return false;
+   return true;
+  });
+  $('baCount').textContent=`${keys.length} مواضيع`;
+  $('baGrid').innerHTML=keys.map(k=>{
+   const s=subjects[k],id=keyFor(selectedYear,k),savedNow=isSaved(selectedYear,k),score=solved[id],docs=docsFor(Number(selectedYear),k);
+   const paperLabel='الموضوع PDF';
+   const solutionLabel='التصحيح PDF';
+   const scoreLabel=score!=null?`نتيجتك ${score}/20`:'سجّل النتيجة';
+   return `<article class="ba-card" data-subject-card="${k}">
+    <div class="ba-card-head">
+     <div class="ba-subject-icon" style="color:${s.color}">${s.icon}</div>
+     <div class="ba-subject-info"><span class="ba-year">BAC ${selectedYear}</span><div class="ba-subject-name">${s.name}</div></div>
+     <button class="ba-bookmark ${savedNow?'saved':''}" type="button" data-save="${k}" aria-label="${savedNow?'إزالة من المحفوظات':'حفظ الموضوع'}" title="${savedNow?'إزالة من المحفوظات':'حفظ الموضوع'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.8L6 21z"/></svg></button>
+    </div>
+    <div class="ba-doc-actions">
+     <a class="ba-doc paper" href="${docs.paper}" target="_blank" rel="noopener" title="${docs.kind==='archive'||docs.kind==='branch-archive'?'يفتح الأرشيف؛ اختر المادة المطلوبة':'يفتح ملف الموضوع أو صفحة تحميله'}">↗ ${paperLabel}</a>
+     <a class="ba-doc solution" href="${docs.solution}" target="_blank" rel="noopener" title="${docs.kind==='archive'||docs.kind==='branch-archive'?'يفتح الأرشيف؛ اختر المادة والتصحيح المطلوب':'يفتح صفحة المصدر التي تحتوي على رابط التصحيح PDF'}">↗ ${solutionLabel}</a>
+    </div>
+    <div class="ba-card-note">${docs.note}</div>
+    <div class="ba-card-foot"><a class="ba-train" href="${docs.training}" target="_blank" rel="noopener">▷ تدرّب</a><button class="ba-score" type="button" data-score="${k}">✓ ${scoreLabel}</button></div>
+   </article>`;
+  }).join('')||'<div class="ba-empty">لا توجد مواضيع مطابقة لهذه التصفية. جرّب اختيار مادة أو تبويب آخر.</div>';
+ }
+ function saveScore(input){
+  const key=input.dataset.scoreInput,score=Number(input.value);
+  if(input.value.trim()===''||!Number.isFinite(score)||score<0||score>20){toast('أدخل نقطة صحيحة بين 0 و20.');input.focus();return}
+  solved[key]=Math.round(score*100)/100;set('solved',solved);toast('تم حفظ نتيجتك بنجاح.');render();
+ }
+ m.addEventListener('click',e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  if(btn.dataset.tab){activeTab=btn.dataset.tab;render();return}
+  if(btn.dataset.save){
+   const k=keyFor(selectedYear,btn.dataset.save),idx=saved.indexOf(k);
+   if(idx>=0)saved.splice(idx,1);else saved.push(k);
+   set('saved',saved);toast(idx>=0?'أزيل الموضوع من المحفوظات.':'تم حفظ الموضوع في المحفوظات.');render();return;
+  }
+  if(btn.dataset.score){
+   const k=keyFor(selectedYear,btn.dataset.score),old=solved[k]??'';
+   btn.outerHTML=`<input class="ba-score-input" type="number" min="0" max="20" step="0.25" inputmode="decimal" placeholder="النقطة /20" value="${old}" data-score-input="${k}" aria-label="أدخل النتيجة من 20">`;
+   const input=m.querySelector(`[data-score-input="${k}"]`);input?.focus();input?.select();return;
+  }
+  if(btn.id==='baRandom'){
+   const cards=[...m.querySelectorAll('[data-subject-card]')];
+   if(!cards.length){toast('لا توجد مواضيع للاختيار في هذه التصفية.');return}
+   const card=cards[Math.floor(Math.random()*cards.length)];
+   const k=card.dataset.subjectCard;
+   let chosenTechnology=null;
+   if(selectedBranch==='tech'&&k==='technology'){
+    chosenTechnology=technologySpecialties[Math.floor(Math.random()*technologySpecialties.length)];
+   }
+   const docs=docsFor(Number(selectedYear),k,chosenTechnology?.slug||'');
+   window.open(docs.training,'_blank','noopener');
+   const choiceLabel=chosenTechnology?`${subjects[k].name} — ${chosenTechnology.label}`:subjects[k].name;
+   toast(`اخترنا لك: ${choiceLabel} — ${selectedYear}`);return;
+  }
+ });
+ m.addEventListener('change',e=>{
+  if(e.target.id==='baBranch'){selectedBranch=e.target.value;selectedSubject='';updateSubjectOptions();render()}
+  if(e.target.id==='baYear'){selectedYear=e.target.value;render()}
+  if(e.target.id==='baSubject'){selectedSubject=e.target.value;render()}
+  if(e.target.matches('[data-score-input]'))saveScore(e.target);
+ });
+ m.addEventListener('keydown',e=>{if(e.target.matches('[data-score-input]')&&e.key==='Enter'){e.preventDefault();saveScore(e.target)}});
+ $('baSearch').addEventListener('input',e=>{searchText=e.target.value;render()});
+ render();
+});
+</script>
+<script src="whatsapp.js" defer></script>
+</body>
+</html>

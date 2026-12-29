@@ -1,0 +1,15 @@
+1) Supabase > SQL Editor: شغّل study-time.sql ثم corrections.sql ثم subscriptions.sql
+2) أنشئ حساب تاجر في Chargily Pay وابدأ بوضع الاختبار (test).
+3) Supabase > Edge Functions > Secrets:
+   ANTHROPIC_API_KEY      مفتاح Claude Platform
+   CHARGILY_SECRET_KEY    المفتاح السري للاختبار
+   CHARGILY_API           https://pay.chargily.net/test/api/v2
+   SITE_URL               عنوان موقعك دون / في آخره
+4) من مجلد المشروع (Supabase CLI):
+   supabase login
+   supabase link --project-ref jjakracrdrjfddkcnoxh
+   supabase functions deploy checkout
+   supabase functions deploy correct
+   supabase functions deploy chargily-webhook --no-verify-jwt
+5) ارفع ملفات الموقع، ثم جرّب دفعة اختبار كاملة قبل التحويل إلى مفتاح ورابط live.
+الأسعار 1000 و8000 دج مثال: غيّرها في subscribe.html وcheckout وchargily-webhook.

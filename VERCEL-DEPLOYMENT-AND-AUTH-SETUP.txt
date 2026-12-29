@@ -1,0 +1,36 @@
+ADAM BAC DZ — Vercel + Supabase email/password setup
+
+IMPORTANT
+- Vercel hosts the static website. Supabase remains responsible for Auth, database, RLS and Edge Functions.
+- Do not put SUPABASE_SERVICE_ROLE_KEY in config.js, HTML, or any browser JavaScript.
+
+SUPABASE AUTH SETTING
+1. Open Supabase Dashboard > Authentication > Providers > Email.
+2. Turn OFF "Confirm email" so sign-up returns an authenticated session without an email confirmation link.
+3. Keep password protection enabled. The site requires at least 8 characters in the current form.
+
+DATABASE
+1. Open Supabase Dashboard > SQL Editor.
+2. Run email-auth-trial.sql once. It creates a permanent one-trial-per-email ledger and claim_student_trial().
+3. Keep the existing subscription-codes.sql schema and admin code-management functions. Run them only if they have not already been installed in this Supabase project.
+
+BEHAVIOR
+- New email + password: create an Auth account, then attempt to claim one 7-day trial.
+- A normalized email can claim the trial only once. The claim ledger intentionally survives Auth user deletion.
+- Existing account: sign in with email + password. Active subscription goes to dashboard.html; expired/no subscription goes to subscribe.html.
+- A new subscription code is redeemed only after signing in and is attached to the existing Auth user, preserving its user_id and related progress rows.
+- The code remains one-use; the student does not need to enter it at every login.
+
+VERCEL
+- Framework preset: Other.
+- Root Directory: the folder containing index.html (the project root after extracting this archive).
+- Build Command: leave empty.
+- Output Directory: leave empty / project root for static files.
+- Add no service-role secret to Vercel unless a server-side Vercel function is deliberately introduced later.
+
+CURRENT LIMITATION TO RESOLVE BEFORE PUBLIC LAUNCH
+The project now includes cloud-progress.js, which mirrors study keys used by the existing tools (adam_bac_*, adamBac*, and ab_*) into the student_state table under the authenticated user_id. This provides the cross-device storage path while preserving the existing page logic. Because this archive cannot connect to your private Supabase project from here, test with two browsers/devices before public launch: save a task/result on device A, sign in with the same email on device B, and verify it appears. Do not clear existing students’ browser data until that test succeeds.
+
+EXISTING ANONYMOUS STUDENT SESSIONS
+- If a student still has an old anonymous session on the same browser, choosing "حساب جديد" converts that session with auth.updateUser(email, password), keeping the same Supabase user_id and its existing rows.
+- If the old anonymous session has already been signed out or browser data was cleared, the platform cannot infer which old anonymous account belongs to that person. Do not delete old Auth users or local browser data during migration.

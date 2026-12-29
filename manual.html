@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="cloud-progress.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>برنامجي اليدوي | ADAM BAC DZ</title><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="portal-background.css?v=20261228-admin-purple-v3">
+</head><body><main class="wrap" id="m"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="portal.js"></script><script src="switch.js"></script><script src="lessons-data.js"></script><script src="kit.js"></script><script>
+kit(async({m,get,set})=>{
+const D=['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'],today=(new Date().getDay()+1)%7,date=new Intl.DateTimeFormat('en-CA').format(new Date());
+let list=get('manual',[]),sel=today,edit=null,run=get('mrun',null);const spent=get('mtime_'+date,{});
+m.innerHTML=`<h1>برنامجي اليدوي</h1><p>اكتب برنامجك كما يناسبك، والموقع يطبقه لك بالمؤقت.</p><div class="chips" id="d"></div>
+<div class="card filters"><input id="s" placeholder="المادة أو المهمة" maxlength="40"><label>يبدأ <input type="time" id="a" value="18:00"></label><div class="chips" id="p">المدة: <button data-min="30">نصف ساعة</button><button data-min="45">45 دقيقة</button><button data-min="60" class="on">ساعة</button><button data-min="180">3 ساعات</button></div><input type="hidden" id="n" value="60"><button class="btn" id="add"></button></div>
+<div class="list" id="l"></div><p id="sum"></p>`;
+const $=i=>m.querySelector('#'+i);
+const pick=v=>{$('n').value=v;m.querySelectorAll('[data-min]').forEach(b=>b.classList.toggle('on',+b.dataset.min===+v))};
+const secs=x=>(spent[x.id]||0)+(run?.id===x.id&&run.date===date?(Date.now()-run.at)/1000:0);
+const fmt=s=>`${s>=3600?(s/3600|0)+':'+String(s/60%60|0).padStart(2,'0'):s/60|0}:${String(s%60|0).padStart(2,'0')}`;
+const day=()=>list.filter(x=>x.day===sel).sort((a,b)=>a.start.localeCompare(b.start));
+function draw(){
+$('d').innerHTML=D.map((n,i)=>`<button data-day="${i}" class="${i===sel?'on':''}">${n}${i===today?' (اليوم)':''}</button>`).join('');
+$('add').textContent=edit?'حفظ التعديل':'+ إضافة حصة';
+$('l').innerHTML='';day().forEach(x=>{const c=document.createElement('div');c.className='card';
+c.innerHTML=`<div class="row"><span><b></b><br><small>${x.start} • ${x.min} دقيقة</small></span><bdi data-left="${x.id}"></bdi></div><div class="chips">${sel===today?`<button class="btn" data-go="${x.id}">${run?.id===x.id?'إيقاف مؤقت':'ابدأ'}</button><button data-zero="${x.id}">إعادة</button>`:''}<button data-edit="${x.id}">تعديل</button><button data-del="${x.id}">حذف</button></div>`;
+c.querySelector('b').textContent=x.name;$('l').append(c)});
+if(!day().length)$('l').textContent='لا توجد حصص في هذا اليوم. أضف أول حصة.';
+$('sum').textContent=`مجموع اليوم: ${day().reduce((a,x)=>a+x.min,0)} دقيقة`;tick()}
+function stop(){if(!run)return;if(run.date===date){spent[run.id]=(spent[run.id]||0)+(Date.now()-run.at)/1000;set('mtime_'+date,spent)}run=null;set('mrun',null)}
+function tick(){
+if(run){const x=list.find(y=>y.id===run.id);if(!x||run.date!==date||secs(x)>=x.min*60){if(x&&run.date===date){spent[x.id]=x.min*60;set('mtime_'+date,spent);run=null;set('mrun',null);draw();return}stop()}}
+m.querySelectorAll('[data-left]').forEach(e=>{const x=list.find(y=>y.id===e.dataset.left),left=Math.max(0,Math.ceil(x.min*60-(sel===today?secs(x):0)));e.textContent=left?fmt(left):'✓ أنهيتها'})}
+m.onclick=e=>{const d=e.target.dataset;
+if(d.min)pick(d.min);
+if(d.day){sel=+d.day;edit=null;draw()}
+if(e.target.id==='add'){const name=$('s').value.trim(),min=+$('n').value;if(!name||!$('a').value||!(min>=5&&min<=240)){$('sum').textContent='اكتب المادة والوقت واختر المدة.';return}
+const x={id:edit||String(Date.now()),day:sel,name,start:$('a').value,min};list=list.filter(y=>y.id!==x.id).concat(x);set('manual',list);edit=null;$('s').value='';draw()}
+if(d.go){const same=run?.id===d.go;stop();if(!same){run={id:d.go,at:Date.now(),date};set('mrun',run)}draw()}
+if(d.zero){if(run?.id===d.zero)stop();delete spent[d.zero];set('mtime_'+date,spent);draw()}
+if(d.edit){const x=list.find(y=>y.id===d.edit);edit=x.id;$('s').value=x.name;$('a').value=x.start;pick(x.min);draw();$('s').focus()}
+if(d.del){if(e.target.textContent==='حذف'){e.target.textContent='تأكيد الحذف';return}if(run?.id===d.del)stop();list=list.filter(y=>y.id!==d.del);set('manual',list);draw()}};
+draw();setInterval(tick,1000);
+});
+</script><script src="whatsapp.js" defer></script>
+</body></html>

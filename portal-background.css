@@ -1,0 +1,242 @@
+/* ADAM BAC DZ — shared background matched to the study-program reference.
+   Deep calm purple canvas, slightly lighter purple panels, no decorative images. */
+:root {
+  --ab-page-bg-color: #1d1140;
+  --ab-page-bg-image: linear-gradient(135deg, #1d1140 0%, #211346 52%, #1d1140 100%);
+}
+:root[data-ab-theme="dark"] {
+  color-scheme: dark;
+  --ab-bg: #1d1140 !important;
+  --ab-surface: #281753 !important;
+  --ab-surface-2: #352064 !important;
+  --ab-ink: #f8f4ff !important;
+  --ab-muted: #c8bce5 !important;
+  --ab-line: #59447e !important;
+  --ab-blue: #b99aff !important;
+  --ab-blue-soft: #432d70 !important;
+  --ab-green: #16cba6 !important;
+  --ab-green-soft: #17483f !important;
+  --ab-page-bg-color: #1d1140;
+  --ab-page-bg-image: linear-gradient(135deg, #1d1140 0%, #211346 52%, #1d1140 100%);
+  --pg-bg: #1d1140 !important;
+  --pg-panel: #281753 !important;
+  --pg-card: #352064 !important;
+  --pg-card-2: #402875 !important;
+  --pg-border: #59447e !important;
+  --pg-text: #f8f4ff !important;
+  --pg-muted: #c8bce5 !important;
+  --pg-dim: #b5a6d3 !important;
+  --pg-blue: #b99aff !important;
+}
+:root[data-ab-theme="light"] {
+  color-scheme: light;
+  --ab-page-bg-color: #f2edff;
+  --ab-page-bg-image: linear-gradient(135deg, #f6f2ff 0%, #eee8fb 52%, #f8f5ff 100%);
+}
+
+html {
+  min-height: 100%;
+  background-color: var(--ab-page-bg-color) !important;
+  background-image: var(--ab-page-bg-image) !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+  background-size: cover !important;
+  background-attachment: fixed !important;
+}
+html[data-ab-theme="dark"] { background-color: #1d1140 !important; }
+html[data-ab-theme="light"] { background-color: #f2edff !important; }
+
+/* Transparent page canvases allow the shared background to remain visible.
+   Cards, forms, dialogs, and the sidebar keep their individual surfaces. */
+html body {
+  min-height: 100vh !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+html body > main.bac-archive,
+html body > main.bac-wrap,
+html body > main.sim-main,
+html body > main.page-wrap,
+html body > main.wrap,
+html body > main.today-shell,
+html body > main.ex-page,
+html body > main.lesson-app,
+html body > main.physics-wrap,
+html body > main.review-page,
+html body > main.sub-wrap,
+html body > main.progress-shell,
+html body > main.focus-wrap,
+html body > main#app,
+html body > main#page,
+html body #catalogView,
+html body .progress-shell,
+html body .bac-archive {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Match the progress page surfaces and calendar to the same purple family. */
+:root[data-ab-theme="dark"] .pg-summary {
+  background: linear-gradient(110deg, #382467, #2a1851) !important;
+  border-color: #59447e !important;
+  box-shadow: 0 12px 28px #08031b38 !important;
+}
+:root[data-ab-theme="dark"] .pg-track,
+:root[data-ab-theme="dark"] .pg-week-track { background: #3c286a !important; }
+:root[data-ab-theme="dark"] .pg-fill,
+:root[data-ab-theme="dark"] .pg-subject-row .pg-fill { background: linear-gradient(90deg, #9b72e5, #c4a7ff) !important; }
+:root[data-ab-theme="dark"] .pg-day { background: #34205f !important; color: #f0eaff !important; }
+:root[data-ab-theme="dark"] .pg-day.no-activity { background: #29194e !important; color: #c8bce5 !important; }
+:root[data-ab-theme="dark"] .pg-day.mid { background: #7651bd !important; color: #fff !important; }
+:root[data-ab-theme="dark"] .pg-day.high { background: #168d78 !important; color: #fff !important; }
+:root[data-ab-theme="dark"] .pg-day.low { background: #9c435d !important; color: #fff !important; }
+:root[data-ab-theme="dark"] .pg-link { color: #c5a8ff !important; }
+:root[data-ab-theme="dark"] .pg-month-nav strong,
+:root[data-ab-theme="dark"] .pg-detail-card strong,
+:root[data-ab-theme="dark"] .pg-subject-top,
+:root[data-ab-theme="dark"] .pg-week-name { color: #f8f4ff !important; }
+
+/* Keep the public landing page's original layout; the portal pages use this canvas. */
+
+
+/* Hide the shared navigation briefly while the subscription page identifies the account role. */
+.ab-nav-pending { visibility: hidden !important; }
+.ab-admin-mode .ab-title { font-size: 14px; }
+.ab-admin-mode .ab-brand strong { letter-spacing: .1px; }
+
+
+/* BAC archive: force every embedded panel/control to follow the shared purple identity. */
+:root[data-ab-theme="dark"] .bac-archive {
+  --ba-hero: #30205b;
+  --ba-card: #281753;
+  --ba-panel: #241649;
+  --ba-soft: #352064;
+  --ba-line: #59447e;
+  --ba-text: #f8f4ff;
+  --ba-muted: #c8bce5;
+  --ba-blue: #b99aff;
+  --ba-gold: #f4ca3e;
+  --ba-green: #55d9b8;
+}
+:root[data-ab-theme="dark"] .ba-hero {
+  background: linear-gradient(135deg, #38216a 0%, #2c1957 56%, #241346 100%) !important;
+  border-color: #59447e !important;
+  box-shadow: 0 16px 34px #0b041a55 !important;
+}
+:root[data-ab-theme="dark"] .ba-title,
+:root[data-ab-theme="dark"] .ba-subject-name { color: #f8f4ff !important; }
+:root[data-ab-theme="dark"] .ba-subtitle,
+:root[data-ab-theme="dark"] .ba-stat span,
+:root[data-ab-theme="dark"] .ba-card-note,
+:root[data-ab-theme="dark"] .ba-count,
+:root[data-ab-theme="dark"] .ba-year,
+:root[data-ab-theme="dark"] .ba-footnote { color: #c8bce5 !important; }
+:root[data-ab-theme="dark"] .ba-stat {
+  background: #ffffff0d !important;
+  border-color: #ffffff18 !important;
+}
+:root[data-ab-theme="dark"] .ba-filter-panel,
+:root[data-ab-theme="dark"] .ba-card {
+  background: #281753 !important;
+  border-color: #59447e !important;
+  color: #f8f4ff !important;
+}
+:root[data-ab-theme="dark"] .ba-field label { color: #e8defb !important; }
+:root[data-ab-theme="dark"] .ba-field select,
+:root[data-ab-theme="dark"] .ba-search,
+:root[data-ab-theme="dark"] .ba-score-input {
+  background: #1d1140 !important;
+  color: #f8f4ff !important;
+  border-color: #59447e !important;
+}
+:root[data-ab-theme="dark"] .ba-field select:focus,
+:root[data-ab-theme="dark"] .ba-search:focus,
+:root[data-ab-theme="dark"] .ba-score-input:focus {
+  border-color: #b99aff !important;
+  box-shadow: 0 0 0 3px #b99aff26 !important;
+}
+:root[data-ab-theme="dark"] .ba-tabs { background: #352064 !important; }
+:root[data-ab-theme="dark"] .ba-tab { color: #d8c9f1 !important; }
+:root[data-ab-theme="dark"] .ba-tab.active {
+  background: #50317f !important;
+  color: #fff !important;
+}
+:root[data-ab-theme="dark"] .ba-subject-icon { background: #352064 !important; }
+:root[data-ab-theme="dark"] .ba-bookmark { border-color: #59447e !important; color: #d8c9f1 !important; }
+:root[data-ab-theme="dark"] .ba-bookmark.saved { color: #f4ca3e !important; border-color: #9b7b36 !important; background: #f4ca3e18 !important; }
+:root[data-ab-theme="dark"] .ba-doc.paper {
+  background: linear-gradient(135deg, #7139bd, #945fe0) !important;
+  color: #fff !important;
+  border-color: #aa7bea !important;
+}
+:root[data-ab-theme="dark"] .ba-doc.solution {
+  background: #1d1140 !important;
+  color: #f1eaff !important;
+  border-color: #59447e !important;
+}
+:root[data-ab-theme="dark"] .ba-train { color: #c5a8ff !important; }
+:root[data-ab-theme="dark"] .ba-score { color: #d8c9f1 !important; }
+:root[data-ab-theme="dark"] .ba-card-foot { border-color: #59447e !important; }
+:root[data-ab-theme="dark"] .ba-empty,
+:root[data-ab-theme="dark"] .ba-branch-notice {
+  background: #211346 !important;
+  color: #d8c9f1 !important;
+  border-color: #59447e !important;
+}
+:root[data-ab-theme="dark"] .ba-branch-notice a {
+  background: #7139bd !important;
+  color: #fff !important;
+}
+:root[data-ab-theme="dark"] .ba-toast {
+  background: #281753 !important;
+  color: #fff !important;
+  border-color: #7655a7 !important;
+}
+
+
+/* Light mode uses soft lavender rather than the old blue archive palette. */
+:root[data-ab-theme="light"] .bac-archive {
+  --ba-hero: #eee8fb;
+  --ba-card: #fffaff;
+  --ba-panel: #f5f0ff;
+  --ba-soft: #e8def8;
+  --ba-line: #d8c9f0;
+  --ba-text: #261746;
+  --ba-muted: #75668f;
+  --ba-blue: #7040bd;
+  --ba-gold: #b88318;
+  --ba-green: #13866e;
+}
+:root[data-ab-theme="light"] .ba-hero {
+  background: linear-gradient(135deg, #eee5ff 0%, #e4d8fb 56%, #f5efff 100%) !important;
+  border-color: #d2c1ed !important;
+}
+:root[data-ab-theme="light"] .ba-title,
+:root[data-ab-theme="light"] .ba-subject-name { color: #261746 !important; }
+:root[data-ab-theme="light"] .ba-subtitle,
+:root[data-ab-theme="light"] .ba-stat span,
+:root[data-ab-theme="light"] .ba-card-note,
+:root[data-ab-theme="light"] .ba-count,
+:root[data-ab-theme="light"] .ba-year,
+:root[data-ab-theme="light"] .ba-footnote { color: #75668f !important; }
+:root[data-ab-theme="light"] .ba-stat { background: #ffffffba !important; border-color: #d8c9f0 !important; }
+:root[data-ab-theme="light"] .ba-filter-panel,
+:root[data-ab-theme="light"] .ba-card { background: #fffaff !important; border-color: #d8c9f0 !important; color: #261746 !important; }
+:root[data-ab-theme="light"] .ba-field label { color: #49366d !important; }
+:root[data-ab-theme="light"] .ba-field select,
+:root[data-ab-theme="light"] .ba-search,
+:root[data-ab-theme="light"] .ba-score-input { background: #f5f0ff !important; color: #261746 !important; border-color: #d8c9f0 !important; }
+:root[data-ab-theme="light"] .ba-tabs { background: #e8def8 !important; }
+:root[data-ab-theme="light"] .ba-tab { color: #75668f !important; }
+:root[data-ab-theme="light"] .ba-tab.active { background: #fffaff !important; color: #493078 !important; }
+:root[data-ab-theme="light"] .ba-subject-icon { background: #e8def8 !important; }
+:root[data-ab-theme="light"] .ba-doc.paper { background: linear-gradient(135deg, #7040bd, #9568d4) !important; color: #fff !important; border-color: #8e66c6 !important; }
+:root[data-ab-theme="light"] .ba-doc.solution { background: #eee8fb !important; color: #493078 !important; border-color: #d8c9f0 !important; }
+:root[data-ab-theme="light"] .ba-train { color: #7040bd !important; }
+:root[data-ab-theme="light"] .ba-card-foot { border-color: #e4daf3 !important; }
+:root[data-ab-theme="light"] .ba-empty,
+:root[data-ab-theme="light"] .ba-branch-notice { background: #f5f0ff !important; color: #75668f !important; border-color: #d8c9f0 !important; }
+:root[data-ab-theme="light"] .ba-branch-notice a { background: #7040bd !important; color: #fff !important; }
+:root[data-ab-theme="light"] .ba-toast { background: #281753 !important; color: #fff !important; border-color: #7655a7 !important; }

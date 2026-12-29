@@ -1,0 +1,35 @@
+ADAM BAC DZ — الأساتذة المختارون لقسم الدروس
+
+الرياضيات:
+- الأستاذ نور الدين: https://www.youtube.com/@noureddine2013
+- الأستاذ عبد الباسط: https://www.youtube.com/channel/UCnMzRcYSang1SXOZLH77ljw
+
+علوم الطبيعة والحياة:
+- الأستاذ شاوش: https://www.youtube.com/@Profchaouch
+- الأستاذة كتفي شريف زينة: https://www.youtube.com/@prof-ketfi.cherif-zina
+
+التاريخ والجغرافيا:
+- الأستاذ بورنان: https://www.youtube.com/channel/UCeyN7ipOQs6Ld4jEIMFAaKw
+- الأستاذة هند شعواو: https://www.youtube.com/@Hindchaouaou
+
+العلوم الإسلامية:
+- الأستاذ بوسعيدي: أضيف رابط بحث مباشر باسمه في YouTube داخل صفحة المادة؛ لم يتم اعتماد قناة باسم مشابه دون التحقق من أنها قناته.
+
+اللغة العربية:
+- الأستاذ شريفي: https://www.youtube.com/channel/UCEpuRLQpVVre6nwaV6cRjrw
+
+اللغة الفرنسية:
+- الأستاذ رضا (Reda.français): https://www.youtube.com/@Reda.francais
+
+اللغة الإنجليزية:
+- الأستاذ أمين (Amine English): https://www.youtube.com/@aminenglish
+
+ملاحظة تقنية:
+- اختيار الأستاذ لكل مادة يُحفظ في المتصفح محلياً.
+- زر شرح الوحدة يفتح بحث YouTube باسم الأستاذ والمادة وعنوان الوحدة.
+- زر فتح القناة يفتح صفحة القناة مباشرة.
+
+العلوم الإسلامية — تعديل 27 ديسمبر 2026:
+- مادة مستقلة داخل شريط المواد في lessons.html وليست رابطاً إلى أرشيف مواضيع البكالوريا.
+- الأستاذ المختار: الأستاذ بوسعيدي. زر الأستاذ يفتح بحثاً باسمه، وزر شرح كل وحدة ينشئ بحث YouTube مخصصاً بعنوان تلك الوحدة.
+- أضيفت 18 وحدة، ولكل وحدة ملخص أصلي وتمرينان مع التصحيح.

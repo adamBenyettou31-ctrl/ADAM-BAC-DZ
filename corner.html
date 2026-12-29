@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="cloud-progress.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>زاوية البكالوريا | ADAM BAC DZ</title><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="portal.css">
+<style>.wrap{max-width:900px;margin:auto;padding:24px 14px 90px}.card{background:var(--ab-surface);border:1px solid var(--ab-line);border-radius:16px;padding:16px;margin-top:12px}button,input{font:inherit}button{background:#087f63;color:#fff;border:0;border-radius:10px;padding:10px 16px}iframe{width:100%;height:70vh;border:0}#clock{font-size:28px}#result{white-space:pre-wrap;line-height:2}</style><link rel="stylesheet" href="portal-background.css?v=20261228-admin-purple-v3">
+</head><body><main class="wrap">
+<h1 class="ab-page-title">زاوية البكالوريا</h1><div class="card"><h2 id="title"></h2><p>شعبة علوم تجريبية • المدة <span id="dur"></span></p><button id="start">ابدأ الامتحان</button> <bdi id="clock"></bdi></div>
+<div class="card" id="paper" hidden></div>
+<div class="card" id="send" hidden><h2>صوّر حلك وأرسله</h2><p>حتى 6 صور واضحة، دون كتابة اسمك عليها. تُرسل إلى خدمة ذكاء اصطناعي لتصحيحها، والنقطة تقديرية.</p><input type="file" id="files" accept="image/*" multiple> <button id="go">صحّح حلي</button><div id="result"></div></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="portal.js"></script><script>
+(async()=>{
+const $=id=>document.getElementById(id),db=supabase.createClient(ADAM_SUPABASE_URL,ADAM_SUPABASE_ANON_KEY);
+const user=(await db.auth.getSession()).data.session?.user;if(!user){location.replace('index.html');return}
+const P='https://examsdz.dziriapps.com/api/pdfs/';
+const list=[['الرياضيات',210,'978b4802-6d68-4a63-a732-215c1889f907'],['العلوم الفيزيائية',210,'91d58022-5862-4926-97c6-ed16673b66e4'],['علوم الطبيعة والحياة',270,'5e076612-5883-4ddb-9de5-bfd36cb530a0']];
+const day=new Intl.DateTimeFormat('en-CA').format(new Date());
+const [name,mins,id]=list[Math.floor(Date.parse(day)/864e5)%list.length],url=P+id,key=`ab_exam_${user.id}_${day}`;
+$('title').textContent=`موضوع اليوم: ${name} (بكالوريا 2026)`;$('dur').textContent=`${Math.floor(mins/60)} سا ${mins%60} د`;
+let at=0;try{at=+localStorage.getItem(key)||0}catch{}
+function open(){
+ $('start').hidden=true;$('paper').hidden=$('send').hidden=false;
+ $('paper').innerHTML=`<iframe title="الموضوع" src="https://docs.google.com/gview?embedded=1&url=${encodeURIComponent(url)}"></iframe>`;
+ const tick=()=>{const s=Math.max(0,Math.round(mins*60-(Date.now()-at)/1000));$('clock').textContent=s?[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':'):'انتهى الوقت، أرسل حلك'};
+ tick();setInterval(tick,1000)}
+$('start').onclick=()=>{at=Date.now();try{localStorage.setItem(key,at)}catch{}open()};
+if(at)open();
+const shrink=async f=>{const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8).split(',')[1]};
+$('go').onclick=async()=>{
+ const f=[...$('files').files];if(!f.length||f.length>6){$('result').textContent='اختر من صورة إلى 6 صور.';return}
+ $('go').disabled=true;$('result').textContent='جارٍ التصحيح...';
+ try{const images=await Promise.all(f.map(shrink));
+  const {data,error}=await db.functions.invoke('correct',{body:{images,paper:id,subject:name}});
+  if(error)throw error;$('result').textContent=data.text}
+ catch(e){console.error(e);$('result').innerHTML=e.context?.status===402?'انتهى تصحيحك المجاني. <a href="subscribe.html">اشترك للمتابعة</a>':e.context?.status===429?'بلغت حد التصحيح لهذا اليوم.':'تعذر التصحيح. حاول لاحقاً.'}
+ $('go').disabled=false};
+})();
+</script><script src="whatsapp.js" defer></script>
+</body></html>

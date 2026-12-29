@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="cloud-progress.js"></script>
+
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10182b"><title>المراجعة | ADAM BAC DZ</title>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="kit.css">
+<style>
+.review-page{max-width:1120px;margin:auto;padding:28px 28px 90px;color:var(--ab-ink)}
+.review-head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 0 18px;border-bottom:1px solid var(--ab-line);margin-bottom:20px}
+.review-head p{margin:0;color:var(--ab-muted);font-size:13px}
+.review-head h1{font-size:30px;margin:5px 0 0}
+.review-back{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;text-decoration:none;color:var(--ab-ink);background:var(--ab-surface);border:1px solid var(--ab-line)}
+.review-hero{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:20px;background:linear-gradient(120deg,#1b2e50,#20385d);border:1px solid #30476c;border-radius:20px;padding:26px;color:#f4f7ff;min-height:210px;position:relative;overflow:hidden}
+.review-count{font-size:56px;line-height:1;text-align:center;font-weight:900;color:white;direction:ltr}
+.review-count-label{text-align:center;color:#c4d1e7;font-size:12px;margin-top:10px}
+.review-copy h2{margin:0 0 8px;font-size:20px;color:#fff}.review-copy p{margin:0;color:#c2cde1;line-height:1.9;font-size:13px}
+.review-intervals{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.review-intervals span{background:#ffffff12;border:1px solid #ffffff20;border-radius:30px;padding:5px 10px;font-size:11px;color:#eef3ff}
+.review-stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 20px}.review-stat{background:var(--ab-surface);border:1px solid var(--ab-line);border-radius:13px;padding:12px 16px;min-width:150px;flex:1}.review-stat strong{display:block;font-size:22px}.review-stat span{font-size:11px;color:var(--ab-muted)}
+.review-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.review-btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--ab-line);border-radius:11px;padding:10px 15px;background:var(--ab-surface);color:var(--ab-ink);font:inherit;font-size:12px;font-weight:800;text-decoration:none;cursor:pointer}.review-btn.primary{background:#efbd43;border-color:#efbd43;color:#17213f}
+.review-list-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 2px 12px}.review-list-head h2{font-size:18px;margin:0}.review-list-head span{font-size:12px;color:var(--ab-muted)}
+.review-empty{border:1px dashed var(--ab-line);border-radius:16px;padding:26px;text-align:center;color:var(--ab-muted);background:var(--ab-surface)}
+.review-card{background:var(--ab-surface);border:1px solid var(--ab-line);border-radius:16px;padding:18px;margin:0 0 12px}.review-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--ab-muted);font-size:11px}.review-meta b{color:var(--ab-blue)}.review-question{font-weight:900;font-size:15px;line-height:2;margin:10px 0 12px}.review-answer{margin-top:12px;padding:13px;border-radius:12px;background:var(--ab-surface-2);line-height:2;font-size:13px}.review-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.review-card-actions button{flex:1;min-width:150px}.review-btn.remember{background:var(--ab-green-soft);border-color:var(--ab-green);color:var(--ab-green)}.review-btn.retry{background:#fff2df;border-color:#edc47b;color:#875d13}
+.review-next{font-size:12px;color:var(--ab-muted);margin:12px 0 0}
+@media(max-width:650px){.review-page{padding:16px 12px 90px}.review-head h1{font-size:25px}.review-hero{grid-template-columns:1fr;padding:20px 16px;gap:13px}.review-count{font-size:44px}.review-count-label{margin-top:4px}.review-copy{text-align:center}.review-intervals{justify-content:center}.review-stat{min-width:calc(50% - 8px)}.review-list-head{align-items:flex-start;flex-direction:column}}
+</style>
+<link rel="stylesheet" href="portal-background.css?v=20261228-admin-purple-v3">
+</head>
+<body><main class="review-page" id="m"><div class="review-empty">جارٍ تحميل المراجعات...</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="portal.js"></script><script src="lessons-data.js"></script><script src="branch-subjects.js"></script><script src="study.js"></script><script src="kit.js"></script>
+<script>
+kit(async({db,user,m})=>{
+ abStudy.init(db,user.id);
+ const branchKey=await window.AB_GET_STUDENT_BRANCH(db,user),stream=window.AB_STREAMS[branchKey]||window.AB_STREAMS.sci,allowedSubjects=new Set(window.AB_GET_STREAM_SUBJECTS(AB_SUBJECTS,branchKey).map(s=>s.id));
+ const intervals=[1,3,4,7,14,30],day=86400000,esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const bank=()=>abStudy.get('review',{});
+ const resolve=id=>{const [sid,ui,ei]=id.split('|');if(!allowedSubjects.has(sid))return null;const s=AB_SUBJECTS.find(x=>x.id===sid),u=s?.units?.[+ui],ex=u?.exercises?.[+ei];return s&&u&&ex?{id,s,u,ui:+ui,ei:+ei,q:ex[0],a:ex[1]}:null};
+ const dateText=t=>new Intl.DateTimeFormat('ar-DZ',{day:'numeric',month:'long'}).format(new Date(t));
+ function draw(){
+  const all=Object.values(bank()).map(x=>resolve(x.id)).filter(Boolean).map(x=>({...x,record:bank()[x.id]}));
+  const now=Date.now(),due=all.filter(x=>!x.record.mastered&&Number(x.record.dueAt)<=now).sort((a,b)=>a.record.dueAt-b.record.dueAt);
+  const mastered=all.filter(x=>x.record.mastered).length,next=all.filter(x=>!x.record.mastered&&Number(x.record.dueAt)>now).reduce((v,x)=>Math.min(v,Number(x.record.dueAt)),Infinity);
+  const emptyText=all.length===0?'لا شيء للمراجعة اليوم. أجر اختباراً أو سجّل الأسئلة التي تحتاج إلى مراجعتها لتملأ بنكك.':`لا توجد مراجعات مستحقة اليوم. موعد مراجعتك القادمة ${Number.isFinite(next)?'هو '+dateText(next):'قريباً'}.`;
+  m.innerHTML=`<header class="review-head"><div><p>مراجعتك الشخصية · ${esc(stream.label)}</p><h1>المراجعة</h1><p>أخطاؤك ترجع في الوقت المناسب: بعد 1، 3، 4، 7، 14 ثم 30 يوماً.</p></div><a class="review-back" href="lessons.html" aria-label="العودة إلى الدروس">←</a></header>
+   <section class="review-hero"><div><div class="review-count">${due.length}</div><div class="review-count-label">سؤال مستحق اليوم</div></div><div class="review-copy"><h2>${due.length?'حان وقت تثبيت معلوماتك':'لا شيء للمراجعة اليوم'}</h2><p>${due.length?'راجع الأسئلة المستحقة الآن. اكشف الإجابة، ثم أخبرنا هل تذكّرتها أم تحتاج إلى مراجعة أخرى.':emptyText}</p><div class="review-intervals">${intervals.map((d,i)=>`<span>${d} ${d===1?'يوم':d===2?'يومان':'أيام'}</span>`).join('')}</div><div class="review-actions"><a class="review-btn primary" href="lessons.html">الدروس</a><a class="review-btn" href="tests.html">أجر اختباراً</a><a class="review-btn" href="exercises.html">حل تمارين</a></div></div></section>
+   <section class="review-stats"><div class="review-stat"><strong>${all.length}</strong><span>سؤالاً في بنكك</span></div><div class="review-stat"><strong>${mastered}</strong><span>أسئلة متحكم فيها</span></div><div class="review-stat"><strong>${all.length-mastered}</strong><span>قيد المراجعة</span></div></section>
+   <div class="review-list-head"><h2>مراجعات اليوم</h2><span>${due.length} سؤال مستحق</span></div>
+   ${due.length?due.map(x=>`<article class="review-card" data-card="${esc(x.id)}"><div class="review-meta"><b>${esc(x.s.name)} · ${esc(x.u.title)}</b><span>مرحلة المراجعة ${Math.min((x.record.stage||0)+1,6)} / 6</span></div><p class="review-question">${esc(x.q)}</p><button type="button" class="review-btn" data-reveal="${esc(x.id)}">إظهار الإجابة</button><div class="review-answer" data-answer="${esc(x.id)}" hidden>${esc(x.a)}</div><div class="review-card-actions" data-actions="${esc(x.id)}" hidden><button type="button" class="review-btn remember" data-remember="${esc(x.id)}">تذكّرت الإجابة ✓</button><button type="button" class="review-btn retry" data-forget="${esc(x.id)}">لم أتذكّر ↻</button></div></article>`).join(''):'<div class="review-empty">'+esc(emptyText)+'</div>'}
+   <p class="review-next">عند تذكّر الإجابة ينتقل موعدها إلى المرحلة التالية. وإذا لم تتذكرها، تبدأ من مراجعة اليوم التالي.</p>`;
+  m.onclick=async e=>{
+   const rev=e.target.closest('[data-reveal],[data-remember],[data-forget]');if(!rev)return;
+   if(rev.dataset.reveal){const id=rev.dataset.reveal,ans=m.querySelector(`[data-answer="${id}"]`),actions=m.querySelector(`[data-actions="${id}"]`);if(ans){ans.hidden=false;actions.hidden=false;rev.hidden=true}return;}
+   if(rev.dataset.remember||rev.dataset.forget){const id=rev.dataset.remember||rev.dataset.forget;await abStudy.recordReview(id,!!rev.dataset.remember);draw();}
+  };
+ }
+ draw();
+});
+</script><script src="whatsapp.js" defer></script>
+</body></html>

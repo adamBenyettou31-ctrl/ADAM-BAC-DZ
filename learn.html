@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="cloud-progress.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>دروسي | ADAM BAC DZ</title><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="portal.css">
+<style>.hero,.tile{background:var(--ab-surface);border:1px solid var(--ab-line);border-radius:18px;padding:20px;color:var(--ab-ink);text-align:right;text-decoration:none;font:inherit;cursor:pointer}.hero{background:var(--ab-surface-2);cursor:default;margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:14px}progress{width:100%;accent-color:#2dd4bf}#q{width:100%;box-sizing:border-box;padding:14px;margin-bottom:14px;font:inherit}.wrap{max-width:1000px;margin:auto;padding:24px 14px 90px}.card{background:var(--ab-surface);border:1px solid var(--ab-line);border-radius:16px;padding:16px;margin-top:12px;line-height:2}select{font:inherit;padding:9px;border-radius:10px;max-width:100%}iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}.tile h2{font-size:19px;margin:0 0 6px}</style><link rel="stylesheet" href="portal-background.css?v=20261228-admin-purple-v3">
+</head><body><main class="wrap"><p id="note"></p><div id="home"><section class="hero"><small>الدروس</small><h1 id="stream"></h1><p id="count"></p><progress id="bar"></progress><button class="tile" id="resume"></button></section>
+<div class="grid"><a class="tile" href="exercises.html"><strong>✎ التمارين</strong><br><small>حاول في ورقتك ثم قارن مع الحل</small></a><a class="tile" href="bac.html"><strong>▤ مواضيع البكالوريا</strong><br><small>تدرّب على مواضيع الباك</small></a></div>
+<input id="q" placeholder="ابحث عن مادة أو درس"><div class="grid" id="cards"></div></div>
+<div id="view" hidden><button class="tile" id="back">→ كل المواد</button> <select id="unit" aria-label="الوحدة"></select> <button class="tile" id="done"></button>
+<div id="content"></div></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="portal.js"></script><script src="lessons-data.js"></script><script src="branch-subjects.js"></script><script src="qcm.js"></script><script>
+(async()=>{
+const $=id=>document.getElementById(id),db=supabase.createClient(ADAM_SUPABASE_URL,ADAM_SUPABASE_ANON_KEY);
+const user=(await db.auth.getSession()).data.session?.user;if(!user){location.replace('index.html');return}
+const {data:sub}=await db.from('subscriptions').select('expires_at').maybeSingle();
+const paid=sub&&new Date(sub.expires_at)>new Date(),full=!!paid;
+if(!paid)$('note').innerHTML='لا يوجد اشتراك نشط. <a href="subscribe.html">أدخل كود التفعيل</a>';
+const branchKey=await window.AB_GET_STUDENT_BRANCH(db,user),stream=window.AB_STREAMS[branchKey]||window.AB_STREAMS.sci,S=window.AB_GET_STREAM_SUBJECTS(AB_SUBJECTS,branchKey),br=stream.label,coef=stream.coefficients;
+const key='ab_done_'+user.id;let done=[];try{done=JSON.parse(localStorage.getItem(key))||[]}catch{}
+let cur=0;const total=S.reduce((a,s)=>a+s.units.length,0),id=()=>`${S[cur].id}|${+$('unit').value}`;
+function home(){
+ $('view').hidden=true;$('home').hidden=false;$('content').innerHTML='';
+ $('stream').textContent='برنامج '+br;$('count').textContent=`${done.length} وحدات أتقنتها من ${total}`;$('bar').max=total;$('bar').value=done.length;
+ let next=null;S.some((s,i)=>s.units.some((u,j)=>!done.includes(`${s.id}|${j}`)&&(next=[i,j,s.name,u.title])));
+ $('resume').hidden=!next;if(next){$('resume').textContent=`واصل ← ${next[2]} • ${next[3]}`;$('resume').onclick=()=>open(next[0],next[1])}
+ const t=$('q').value.trim();$('cards').innerHTML='';
+ S.forEach((s,i)=>{if(t&&!s.name.includes(t)&&!s.units.some(u=>u.title.includes(t)))return;
+  const n=s.units.filter((u,j)=>done.includes(`${s.id}|${j}`)).length,c=coef[s.id],b=document.createElement('button');b.className='tile';
+  b.innerHTML=`<h2>${s.icon||''} ${s.name}</h2><small>${s.units.length} وحدات${c?' • المعامل '+c:''}</small><progress max="${s.units.length}" value="${n}"></progress>`;
+  b.onclick=()=>open(i,0);$('cards').append(b)})}
+function open(i,j){cur=i;$('unit').length=0;S[i].units.forEach((u,k)=>$('unit').add(new Option(u.title,k)));$('unit').value=j;$('home').hidden=true;$('view').hidden=false;show();scrollTo(0,0)}
+function show(){
+ $('done').textContent=done.includes(id())?'✓ أتقنتها':'أتقنت الوحدة (+100 XP)';
+ const s=S[cur],i=+$('unit').value,u=s.units[i],c=$('content');
+ if(i&&!full){c.innerHTML='<div class="card">هذه الوحدة للمشتركين. <a href="subscribe.html">عرض الاشتراك</a></div>';return}
+ c.innerHTML=`<div class="card"><h2>1. الفيديو</h2>${u.video_id?`<a class="tile" href="https://www.youtube.com/watch?v=${encodeURIComponent(u.video_id)}" target="_blank" rel="noopener">▶ مشاهدة الفيديو على YouTube</a><small>${u.teacher||''}</small>`:'لا يوجد فيديو بعد.'}</div>
+ <div class="card"><h2>2. الملخص</h2>${(u.summary||[]).map(p=>`<p>${p}</p>`).join('')}</div>
+ <div class="card"><h2>3. تمارين</h2>${(u.exercises||[]).map(([q,a])=>`<p>${q}</p><details><summary>التصحيح</summary>${a}</details>`).join('')}</div>
+ <div class="card"><h2>4. اختبر نفسك</h2><div id="quiz"></div></div>`;
+ const q=AB_QCM[`${s.id}|${i}`];if(q)abQuiz($('quiz'),q);else $('quiz').textContent='أسئلة هذه الوحدة قيد الإعداد.'}
+$('unit').onchange=show;$('q').oninput=home;$('back').onclick=home;
+$('done').onclick=()=>{if(done.includes(id())||(+$('unit').value&&!full))return;done.push(id());try{localStorage.setItem(key,JSON.stringify(done));localStorage.setItem('adam_bac_xp',done.length*100)}catch{}document.getElementById('abXp').textContent=done.length*100+' XP';show()};
+home();
+})();
+</script><script src="whatsapp.js" defer></script>
+</body></html>

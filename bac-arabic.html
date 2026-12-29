@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="cloud-progress.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17243b"><title>مواضيع اللغة العربية | ADAM BAC DZ</title><style>
+.bac-wrap{width:min(1480px,100%);margin:0 auto;padding:26px 30px 56px}
+.bac-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.bac-head h1{font-size:clamp(24px,3vw,34px);margin:4px 0 6px;color:var(--ab-ink)}
+.bac-head p{margin:0;color:var(--ab-muted);font-size:12px;line-height:1.9}
+.bac-pill{background:var(--ab-green-soft);color:var(--ab-green);padding:8px 13px;border-radius:20px;font-size:11px;font-weight:900}
+.bac-panel{background:var(--ab-surface);border:1px solid var(--ab-line);border-radius:19px;padding:18px;box-shadow:var(--ab-shadow);margin-bottom:15px}
+.bac-controls{display:grid;grid-template-columns:1fr .7fr auto;gap:11px;align-items:end}
+.bac-field{display:flex;flex-direction:column;gap:6px}.bac-field label{color:var(--ab-muted);font-size:11px;font-weight:900}
+.bac-field select,.bac-field input{width:100%;padding:11px 12px;border:1px solid var(--ab-line);border-radius:11px;background:var(--ab-surface-2);color:var(--ab-ink);font:inherit;outline:none}
+.bac-btn{border:0;border-radius:11px;background:var(--ab-green);color:#fff;padding:11px 17px;font:inherit;font-size:12px;font-weight:900;cursor:pointer;min-height:43px}
+.bac-btn.secondary{background:var(--ab-surface-2);color:var(--ab-ink);border:1px solid var(--ab-line)}
+.bac-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.bac-tag{background:var(--ab-surface-2);border:1px solid var(--ab-line);color:var(--ab-muted);border-radius:20px;padding:6px 10px;font-size:10px;font-weight:800}
+.bac-view-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.bac-view-head strong{font-size:14px;color:var(--ab-ink)}
+.bac-view{width:100%;height:min(82vh,1050px);min-height:620px;border:1px solid var(--ab-line);border-radius:13px;background:var(--ab-surface);display:block}
+.bac-note{margin:11px 0 0;color:var(--ab-muted);font-size:11px;line-height:1.9}
+.bac-status{padding:12px 14px;border-radius:12px;background:var(--ab-surface-2);border:1px solid var(--ab-line);color:var(--ab-muted);font-size:11px;line-height:1.9;margin-top:12px}
+.bac-status strong{color:var(--ab-ink)}.bac-status.error{background:var(--ab-surface-2);border-color:var(--ab-line);color:#9a3412}
+.bac-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.bac-progress{height:5px;background:var(--ab-surface-2);border-radius:9px;overflow:hidden;margin-top:10px}.bac-progress i{display:block;height:100%;width:35%;background:var(--ab-green);border-radius:9px;animation:bacLoad 1.3s ease-in-out infinite alternate}
+@keyframes bacLoad{from{transform:translateX(0)}to{transform:translateX(180%)}}
+@media(max-width:900px){.bac-controls{grid-template-columns:1fr 1fr}.bac-wrap{padding:20px 15px 45px}}
+@media(max-width:560px){.bac-controls{grid-template-columns:1fr}.bac-view{min-height:470px;height:72vh}.bac-wrap{padding:17px 12px 38px}}
+
+.bac-back{display:inline-flex;margin-bottom:15px;color:var(--ab-green);font-size:12px;font-weight:900;text-decoration:none}.bac-subject-name{display:inline-flex;align-items:center;gap:10px}.bac-subject-icon{width:42px;height:42px;display:inline-grid;place-items:center;background:var(--ab-green-soft);color:var(--ab-green);border-radius:12px;font-size:22px}
+</style><link rel="stylesheet" href="portal.css">
+<link rel="stylesheet" href="portal-background.css?v=20261228-admin-purple-v3">
+</head><body data-subject="arabic"><main class="bac-wrap"><header class="bac-head"><div><span class="ab-kicker">ADAM BAC DZ • BAC ARCHIVE</span><h1 class="bac-subject-name"><span class="bac-subject-icon">文</span>اللغة العربية</h1><p>هذه صفحة مستقلة خاصة بمواضيع اللغة العربية. اختر سنة البكالوريا لعرض الموضوع.</p></div><span class="bac-pill">أرشيف اللغة العربية</span></header><section class="bac-panel"><div class="bac-controls"><div class="bac-field"><label for="bacYear">سنة البكالوريا</label><select id="bacYear"></select></div><div class="bac-field"><label for="bacPage">صفحة بداية الموضوع</label><input id="bacPage" type="number" min="1" max="300" value="1" inputmode="numeric"></div><button class="bac-btn" id="showPaper" type="button">عرض موضوع اللغة العربية</button></div><div class="bac-meta"><span class="bac-tag">شعبة العلوم التجريبية</span><span class="bac-tag">السنة الثالثة ثانوي</span><span class="bac-tag">2008 – 2026</span></div></section><section class="bac-panel"><div class="bac-view-head"><div><strong id="paperTitle">موضوع اللغة العربية • بكالوريا 2026</strong><div class="bac-note" id="paperSub">سيتم تحميل ملف الموضوع داخل العارض.</div></div></div><iframe class="bac-view" id="paperViewer" title="موضوع اللغة العربية داخل ADAM BAC DZ" src="about:blank" loading="eager" allow="fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="bac-progress" id="loadBar"><i></i></div><div class="bac-status" id="viewerStatus" role="status" aria-live="polite"><strong>جارٍ تجهيز المعاينة:</strong> يتم تحميل موضوع اللغة العربية.</div><div class="bac-actions"><button class="bac-btn secondary" id="reloadPaper" type="button">إعادة المحاولة</button><button class="bac-btn secondary" id="directViewer" type="button">العرض المباشر</button><button class="bac-btn secondary" id="googleViewer" type="button">العارض المضمّن</button></div><p class="bac-note">إذا لم يظهر PDF بسبب قيود المصدر، يجب حفظ نسخة منه في استضافة ADAM BAC DZ لعرض مضمون داخل الموقع.</p></section></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="portal.js" defer></script><script>(()=>{'use strict';const $=id=>document.getElementById(id);
+ const names={math:'الرياضيات',physics:'العلوم الفيزيائية',svt:'علوم الطبيعة والحياة',arabic:'اللغة العربية',french:'اللغة الفرنسية',english:'اللغة الإنجليزية',history:'التاريخ والجغرافيا',philosophy:'الفلسفة',islamic:'العلوم الإسلامية'};
+ // Verified separate document endpoints for BAC 2026, Sciences expérimentales.
+ const official2026={
+  math:'https://examsdz.dziriapps.com/api/pdfs/978b4802-6d68-4a63-a732-215c1889f907',
+  physics:'https://examsdz.dziriapps.com/api/pdfs/91d58022-5862-4926-97c6-ed16673b66e4',
+  svt:'https://examsdz.dziriapps.com/api/pdfs/5e076612-5883-4ddb-9de5-bfd36cb530a0',
+  arabic:'https://examsdz.dziriapps.com/api/pdfs/e415685d-c213-4884-9108-24f8ec49aa8a',
+  french:'https://examsdz.dziriapps.com/api/pdfs/db3fd1e4-3880-4b53-bde8-c54b93afd5b5',
+  english:'https://examsdz.dziriapps.com/api/pdfs/f95de047-3e73-4924-8326-0bf8ac4d309f',
+  history:'https://examsdz.dziriapps.com/api/pdfs/f017f4cf-bd48-4a15-aa2c-fd9534b8d374',
+  philosophy:'https://examsdz.dziriapps.com/api/pdfs/89e5f3d7-3c63-4254-847e-38e6a7ed007c',
+  islamic:'https://examsdz.dziriapps.com/api/pdfs/cf01d212-e499-4073-aaf4-c8165db64eca'
+ };
+ // Subject start pages verified for selected combined PDFs (Sciences expérimentales).
+ const pageMap={
+  2024:{svt:1,math:21,physics:29,english:56,arabic:49,french:62,history:69,philosophy:80,islamic:84},
+  2023:{svt:11,math:22,physics:39,english:60,arabic:53,french:67,history:73,philosophy:90,islamic:83},
+  2021:{svt:3,math:24,physics:34,history:51,arabic:61,philosophy:69,french:73,english:81,islamic:87},
+  2020:{svt:3,math:22,physics:32,history:51,arabic:62,philosophy:70,french:74,english:82,islamic:88}
+ };
+ const years=$('bacYear');
+ for(let y=2026;y>=2008;y--){const o=document.createElement('option');o.value=String(y);o.textContent=`بكالوريا ${y}`;years.appendChild(o)}
+ const subject={value:document.body.dataset.subject},page=$('bacPage'),viewer=$('paperViewer');
+ let activePdf='',mode='google',loadTimer=null;
+ function getPdf(){
+  const year=Number(years.value),key=subject.value,pg=Math.max(1,Math.min(300,Number(page.value)||1));
+  if(year===2026){return {url:official2026[key],page:1,source:'EXAMS DZ • ملف منفصل للمادة',verified:true}}
+  const mapped=pageMap[year]?.[key];
+  if(!mapped)return null;
+  const url=`https://bac-algerie.net/sujets/${year}/bac${year}-Sciences-experimentales.pdf`;
+  return {url,page:pg,defaultPage:mapped,source:'BAC Algérie • ملف موحد لشعبة العلوم التجريبية',verified:true};
+ }
+ function googleUrl(url,pg){
+  const clean=url.split('#')[0];
+  return `https://docs.google.com/gview?embedded=1&url=${encodeURIComponent(clean)}&a=bi&pagenumber=${Math.max(1,pg||1)}`;
+ }
+ function setStatus(html,error=false){$('viewerStatus').classList.toggle('error',error);$('viewerStatus').innerHTML=html}
+ function showMode(nextMode){
+  const data=getPdf(); if(!data?.url){setStatus('<strong>لا يتوفر ملف لهذه المادة في السنة المختارة.</strong>',true);return}
+  mode=nextMode;activePdf=data.url;
+  const pg=Number(page.value)||data.page||1;
+  const target=mode==='google'?googleUrl(activePdf,pg):`${activePdf}#page=${pg}&zoom=page-width`;
+  $('paperTitle').textContent=`موضوع ${names[subject.value]} • بكالوريا ${years.value}`;
+  $('paperSub').textContent=`${data.source}${data.verified?' • تم تحديد صفحة المادة':' • قد تحتاج إلى تعديل صفحة البداية'}`;
+  $('loadBar').style.display='block';
+  setStatus(mode==='google'?'<strong>جارٍ فتح العارض المضمّن داخل الصفحة…</strong>':'<strong>جارٍ طلب ملف PDF مباشرة داخل الصفحة…</strong>');
+  viewer.src='about:blank';
+  requestAnimationFrame(()=>{viewer.src=target});
+  clearTimeout(loadTimer);
+  loadTimer=setTimeout(()=>{
+   $('loadBar').style.display='none';
+   setStatus('<strong>لم يتم تأكيد ظهور ملف PDF.</strong> إذا بقيت المساحة بيضاء، جرّب زر العرض الآخر. إذا فشل العارضان، فالمصدر يمنع التضمين؛ نحتاج إلى نسخة PDF محفوظة على استضافة ADAM BAC DZ حتى يظهر الموضوع دائماً داخل الموقع.',true);
+  },14000);
+ }
+ function render(){
+  const y=Number(years.value),key=subject.value,data=getPdf();
+  page.value=String(y===2026?1:(pageMap[y]?.[key]||1));
+  $('paperTitle').textContent=`موضوع ${names[key]} • بكالوريا ${y}`;
+  if(!data){
+   viewer.src='about:blank';$('loadBar').style.display='none';
+   $('paperSub').textContent='هذا الموضوع غير متوفر حالياً في الملفات الموثوقة المضافة.';
+   setStatus('<strong>لم تتم إضافة ملف موثوق لهذه المادة والسنة بعد.</strong> اختر سنة أخرى من السنوات المتاحة.',true);
+   return;
+  }
+  showMode('google');
+ }
+ $('showPaper').addEventListener('click',render);
+ $('reloadPaper').addEventListener('click',()=>showMode(mode));
+ $('googleViewer').addEventListener('click',()=>showMode('google'));
+ $('directViewer').addEventListener('click',()=>showMode('direct'));
+ years.addEventListener('change',render);
+ page.addEventListener('change',()=>showMode(mode));
+ viewer.addEventListener('load',()=>{
+  // Cross-origin iframe content cannot be inspected for PDF success from this page.
+  setStatus(mode==='google'?'<strong>تم تحميل العارض المضمّن.</strong> انتظر ظهور صفحات الموضوع داخل الإطار.':'<strong>تم إرسال ملف PDF إلى العارض المباشر.</strong> انتظر ظهور صفحات الموضوع.');
+ });
+ const requestedYear=new URLSearchParams(location.search).get('year');
+ years.value=[...years.options].some(o=>o.value===requestedYear)?requestedYear:'2026';render();
+ (async()=>{
+  try{
+   if(!window.supabase?.createClient||!window.ADAM_SUPABASE_URL||!window.ADAM_SUPABASE_ANON_KEY)return;
+   const c=window.supabase.createClient(window.ADAM_SUPABASE_URL,window.ADAM_SUPABASE_ANON_KEY);
+   const {data,error}=await c.auth.getSession();if(error||!data.session){location.replace('index.html');return}
+   c.auth.onAuthStateChange((_e,s)=>{if(!s)location.replace('index.html')});
+  }catch(e){console.error('ADAM BAC DZ auth check:',e)}
+ })();})();</script><script src="whatsapp.js" defer></script>
+</body></html>

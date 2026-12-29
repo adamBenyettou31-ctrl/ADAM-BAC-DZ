@@ -1,0 +1,137 @@
+@import url(fonts.css);
+:root{color-scheme:light;
+ --ab-bg:#faf9ff;--ab-surface:#ffffff;--ab-surface-2:#f0edff;--ab-ink:#1e1747;--ab-muted:#77728f;--ab-line:#e5def8;
+ --ab-blue:#4d2696;--ab-blue-soft:#eee8ff;--ab-red:#d9483b;--ab-mark:#f4ca3e;--ab-green:#16a889;--ab-green-soft:#e3faf3;
+ --ab-grid:#e9e2fa;--ab-grid-strong:#d8ccef;--ab-side:272px}
+:root[data-ab-theme=dark]{color-scheme:dark;
+ --ab-bg:#160d32;--ab-surface:#211545;--ab-surface-2:#2c1d56;--ab-ink:#f5f1ff;--ab-muted:#c0b5df;--ab-line:#45336d;
+ --ab-blue:#b99aff;--ab-blue-soft:#392765;--ab-red:#ff7a6d;--ab-mark:#f4ca3e;--ab-green:#55d9b8;--ab-green-soft:#173f3c;
+ --ab-grid:#2b2050;--ab-grid-strong:#49356f}
+/* page palettes used by older pages follow the theme */
+:root,:root[data-ab-theme] body{--green:var(--ab-green);--green2:var(--ab-green);--green-dark:var(--ab-green);--mint:var(--ab-green-soft);--ink:var(--ab-ink);--muted:var(--ab-muted);--line:var(--ab-line);--white:var(--ab-surface);--paper:var(--ab-bg);--bg:var(--ab-bg);--g:var(--ab-green);--gd:var(--ab-green);--pale:var(--ab-green-soft);--bac-ink:var(--ab-ink);--bac-muted:var(--ab-muted);--bac-green:var(--ab-blue);--bac-soft:var(--ab-blue-soft);--bac-line:var(--ab-line);--bac-bg:var(--ab-bg)}
+*{box-sizing:border-box}
+html body{margin:0!important;padding:0 var(--ab-side) 0 0!important;background:var(--ab-bg)!important;color:var(--ab-ink)!important;font-family:'AB Body',Tahoma,sans-serif!important;line-height:1.8}
+body button,body input,body select,body textarea{font-family:inherit}
+body h1,body h2,body h3{font-family:'AB Display','AB Body',Tahoma,sans-serif;letter-spacing:0;line-height:1.5}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--ab-blue);outline-offset:2px}
+/* old per-page headers are replaced by the shared shell */
+body>header:not(.ab-appbar),body .topline,body .focus-head,body .bac-top,body .ab-kicker,body .dash-head{display:none!important}
+.ab-sidebar{position:fixed;inset:0 0 0 auto;width:var(--ab-side);background:linear-gradient(180deg,#2b1264,#211047);border-left:1px solid #ffffff18;padding:18px 14px;overflow-y:auto;z-index:1000;direction:rtl;display:flex;flex-direction:column;gap:4px}
+.ab-brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ab-ink);padding:2px 8px 8px}
+.ab-logo{width:42px;height:42px;border-radius:12px;background:#2f45c5;color:#fff;display:grid;place-items:center;font:800 15px 'AB Display',sans-serif}
+.ab-brand strong{font:800 14px 'AB Display',sans-serif;direction:ltr}
+.ab-group{font-size:12px;color:var(--ab-muted);font-weight:700;padding:14px 12px 4px}
+.ab-nav a{display:flex;align-items:center;gap:11px;padding:8px 12px;border-radius:10px;text-decoration:none;color:var(--ab-ink);font-size:14px;font-weight:600}
+.ab-nav a:hover{background:var(--ab-surface-2)}
+.ab-nav a.active{background:var(--ab-blue-soft);color:var(--ab-blue);font-weight:700}
+.ab-nav svg,.ab-tabs svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ab-appbar{position:sticky;top:0;z-index:80;height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 28px;background:var(--ab-surface);border-bottom:1px solid var(--ab-line);direction:rtl}
+.ab-title{font:800 15px 'AB Display',sans-serif}
+.ab-tools{display:flex;gap:8px;align-items:center}
+.ab-btn-top{border:1px solid var(--ab-line);background:var(--ab-surface);color:var(--ab-ink);border-radius:10px;min-width:40px;height:40px;padding:0 10px;cursor:pointer;font-weight:700;font-size:13px}
+.ab-menu{display:none}.ab-tabs{display:none}.ab-overlay{display:none}
+/* shared look for existing pages */
+body .page-wrap,body .bac-wrap,body .bac-shell,body .sim-main,body .focus-wrap,body .wraplib,body .page,body main.wrap,body div.wrap{width:100%;max-width:1120px;margin:0 auto;padding:28px 28px 72px}
+body .page-card,body .bac-panel,body .sim-panel,body .bac-card,body .timer-card,body .subjects-card,body .goal-card,body .planner,body .calendar,body .section,body .stat,body .history{background:var(--ab-surface)!important;border:1px solid var(--ab-line)!important;border-radius:14px!important;box-shadow:none!important;color:var(--ab-ink)}
+body #content .section{background:none!important;border:0!important}
+body .ab-page-title,body .page-head h1,body .bac-head h1,body .sim-head h1,body .head h1{font-size:28px;color:var(--ab-ink)}
+body .hero:not(.ab-paper),body .bac-hero,body .welcome{background:var(--ab-blue-soft)!important;color:var(--ab-ink)!important;border:1px solid var(--ab-line);border-radius:14px!important;box-shadow:none!important}
+body .hero:not(.ab-paper) :is(h1,h2,p,span),body .bac-hero :is(h1,h2,p,span),body .welcome :is(h1,h2,p,span){color:var(--ab-ink)!important}
+body .btn:not(.secondary),body .sim-btn:not(.secondary),body .bac-btn:not(.secondary),body .bac-primary,body .btnx.primary,body .go,body .add{background:#2f45c5!important;border-color:#2f45c5!important;color:#fff!important;border-radius:10px}
+body input:not([type=checkbox]):not([type=radio]),body select,body textarea{background:var(--ab-surface);color:var(--ab-ink);border:1px solid var(--ab-line);border-radius:10px}
+body .subjects button,body .sources{color:var(--ab-ink)}
+:root[data-ab-theme=dark] body :is(.layout,.main-grid,.wraplib) :is(.content,.notice,.stat,.mode-tabs,.day-pill,.selected-label){background:var(--ab-surface-2);color:var(--ab-ink);border-color:var(--ab-line)}
+.ab-paper{--l:var(--ab-grid);background-color:var(--ab-surface);background-image:linear-gradient(to right,transparent calc(100% - 46px),var(--ab-red) calc(100% - 46px),var(--ab-red) calc(100% - 44px),transparent calc(100% - 44px)),linear-gradient(var(--ab-grid-strong) 1px,transparent 1px),linear-gradient(90deg,var(--ab-grid) 1px,transparent 1px),linear-gradient(var(--ab-grid) 1px,transparent 1px);background-size:100% 100%,100% 32px,32px 100%,100% 8px;border:1px solid var(--ab-line);border-radius:14px}
+@media(max-width:900px){
+ html body{padding:0 0 68px!important}
+ .ab-sidebar{transform:translateX(105%);transition:transform .2s}
+ .ab-open .ab-sidebar{transform:none}
+ .ab-open .ab-overlay{display:block;position:fixed;inset:0;background:#0b102699;z-index:999}
+ .ab-menu{display:inline-block}
+ .ab-appbar{padding:0 14px}
+ .ab-tabs{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;inset:auto 0 0 0;background:var(--ab-surface);border-top:1px solid var(--ab-line);z-index:90;direction:rtl}
+ .ab-tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 1px;text-decoration:none;color:var(--ab-muted);font-size:11px;font-weight:600;white-space:nowrap}
+ .ab-tabs a.active{color:var(--ab-blue)}
+ body .page-wrap,body .bac-wrap,body .bac-shell,body .sim-main,body .focus-wrap,body .wraplib,body .page,body main.wrap,body div.wrap{padding:18px 14px 40px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+body .hero::before,body .hero::after,body .bac-hero::before,body .bac-hero::after{display:none}
+body .bac-hero .eyebrow{color:var(--ab-blue)!important;background:none}
+body [class*=hero]:not(.ab-paper):not(.bac-hero){background:var(--ab-blue-soft)!important;color:var(--ab-ink)!important;border:1px solid var(--ab-line);border-radius:14px!important;box-shadow:none!important}
+body [class*=hero]:not(.ab-paper) *{color:var(--ab-ink)!important}
+body .wraplib .subjects button.active,body .wraplib a.tag{background:#2f45c5;border-color:#2f45c5;color:#fff}
+body .archive-link,body .resource a,body .notice a{background:#2f45c5!important;color:#fff!important}
+body .clock{font-size:clamp(30px,3.6vw,40px)!important}
+
+
+.ab-nav a{padding:11px 14px;border-radius:16px}.ab-sep{border-top:1px solid var(--ab-line);margin:10px 8px}
+.ab-xp{font-weight:800;color:#f4a261;font-size:13px}
+
+
+/* ADAM BAC DZ homepage visual identity across student and administration areas */
+:root{--ab-bg:#f0edff;--ab-surface:#ffffff;--ab-surface-2:#eee8ff;--ab-ink:#1e1747;--ab-muted:#77728f;--ab-line:#e5def8;--ab-blue:#4d2696;--ab-blue-soft:#eee8ff;--ab-green:#16cba6;--ab-green-soft:#e3faf3}
+:root[data-ab-theme=dark]{--ab-bg:#1a0d3d;--ab-surface:#281653;--ab-surface-2:#38216d;--ab-ink:#f7f3ff;--ab-muted:#c8bce5;--ab-line:#513a7e;--ab-blue:#b99aff;--ab-blue-soft:#3b246b;--ab-green:#16cba6;--ab-green-soft:#17483f}
+html body{background:var(--ab-bg)!important;color:var(--ab-ink)!important}
+.ab-sidebar{background:linear-gradient(160deg,#2b1264 0%,#211047 72%,#160b36 100%);border-left:1px solid #ffffff1c;box-shadow:-12px 0 35px #1b0b3b18}
+.ab-brand{color:#fff}.ab-logo{background:linear-gradient(145deg,#16cba6,#0c9d86);color:#083e4b;border-radius:15px;box-shadow:0 8px 24px #16cba644}
+.ab-nav a{color:#e7def8;border-radius:14px;padding:11px 14px;transition:background .2s,transform .2s}
+.ab-nav a:hover{background:#ffffff18;transform:translateX(-2px)}
+.ab-nav a.active{background:#ffffff24;color:#16cba6;box-shadow:inset -3px 0 #16cba6}
+.ab-appbar{background:linear-gradient(100deg,#2b1264,#4d2696)!important;border:0;color:#fff;box-shadow:0 8px 25px #24105222}
+.ab-title{color:#fff}.ab-btn-top{background:#ffffff18;border:1px solid #ffffff30;color:#fff;border-radius:13px}
+.ab-btn-top:hover{background:#ffffff2b}
+body .page-wrap,body .bac-wrap,body .bac-shell,body .sim-main,body .focus-wrap,body .wraplib,body .page,body main.wrap,body div.wrap{padding-top:30px}
+body .page-card,body .bac-panel,body .sim-panel,body .bac-card,body .timer-card,body .subjects-card,body .goal-card,body .planner,body .calendar,body .section,body .stat,body .history{border-radius:21px!important;box-shadow:0 10px 30px #28145d0b!important}
+body .hero:not(.ab-paper),body .bac-hero,body .welcome{background:linear-gradient(125deg,#2b1264,#4d2696)!important;color:#fff!important;border:0!important;border-radius:25px!important;box-shadow:0 16px 36px #28145d20!important}
+body .hero:not(.ab-paper) :is(h1,h2,p,span),body .bac-hero :is(h1,h2,p,span),body .welcome :is(h1,h2,p,span){color:#fff!important}
+body .btn:not(.secondary),body .sim-btn:not(.secondary),body .bac-btn:not(.secondary),body .bac-primary,body .btnx.primary,body .go,body .add{background:#16cba6!important;border-color:#16cba6!important;color:#083e4b!important;border-radius:14px!important;font-weight:800}
+body .btn.secondary,body .sim-btn.secondary,body .bac-btn.secondary{background:#4d2696!important;color:#fff!important;border-color:#4d2696!important}
+body input:not([type=checkbox]):not([type=radio]),body select,body textarea{border-radius:13px!important}
+.ab-xp{color:#f4ca3e}
+@media(max-width:900px){.ab-sidebar{background:linear-gradient(160deg,#2b1264,#160b36)}.ab-tabs{background:var(--ab-surface);box-shadow:0 -8px 24px #24105212}.ab-tabs a.active{color:#4d2696}}
+
+
+/* Project ownership credit */
+.ab-owner{margin-top:auto;padding:16px 12px 8px;border-top:1px solid #ffffff24;display:flex;flex-direction:column;gap:3px;color:#d5c8ee;font-size:11px;line-height:1.7;direction:ltr;text-align:left}
+.ab-owner strong{font:800 12px 'AB Display','AB Body',sans-serif;color:#fff;letter-spacing:.2px}
+
+
+/* ADAM BAC DZ — calm minimal study background (light/dark themes) */
+html body{
+  background-color:#f2edff!important;
+  background-image:
+    radial-gradient(ellipse 72% 42% at 8% 0%,rgba(164,126,255,.19),transparent 72%),
+    radial-gradient(ellipse 58% 38% at 100% 100%,rgba(126,91,214,.12),transparent 74%),
+    linear-gradient(135deg,#f6f2ff 0%,#eee8ff 52%,#f8f5ff 100%)!important;
+  background-attachment:fixed!important;
+}
+:root[data-ab-theme=dark] body{
+  background-color:#100824!important;
+  background-image:
+    radial-gradient(ellipse 72% 42% at 8% 0%,rgba(126,67,220,.24),transparent 72%),
+    radial-gradient(ellipse 58% 38% at 100% 100%,rgba(91,55,170,.16),transparent 74%),
+    linear-gradient(135deg,#0e071f 0%,#1a0d3d 54%,#10082c 100%)!important;
+  background-attachment:fixed!important;
+}
+
+
+/* ADAM BAC DZ — simple shared background across all portal pages */
+:root{
+ --ab-page-bg-image:
+  radial-gradient(ellipse 58% 43% at 0% 0%,rgba(146,105,235,.13),transparent 72%),
+  radial-gradient(ellipse 48% 40% at 100% 100%,rgba(119,88,205,.09),transparent 74%),
+  linear-gradient(135deg,#faf8ff 0%,#f1edff 52%,#f8f6ff 100%);
+}
+:root[data-ab-theme=dark]{
+ --ab-page-bg-image:
+  radial-gradient(ellipse 58% 43% at 0% 0%,rgba(127,79,219,.22),transparent 72%),
+  radial-gradient(ellipse 48% 40% at 100% 100%,rgba(91,58,174,.16),transparent 74%),
+  linear-gradient(135deg,#10091f 0%,#1a1037 52%,#120a2b 100%);
+}
+html body{
+ background-color:var(--ab-bg)!important;
+ background-image:var(--ab-page-bg-image)!important;
+ background-attachment:fixed!important;
+ background-repeat:no-repeat!important;
+}

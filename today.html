@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="cloud-progress.js"></script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#17243b">
+  <title>البرنامج اليومي | ADAM BAC DZ</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="portal.css">
+  <style>
+    :root{--plan-radius:20px}
+    body{min-height:100vh}
+    .today-shell{width:100%;max-width:1180px;margin:auto;padding:28px 28px 76px}
+    .today-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin:0 0 20px}
+    .today-eyebrow{display:inline-flex;align-items:center;gap:7px;color:var(--ab-green);font-size:12px;font-weight:800;margin-bottom:5px}
+    .today-eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ab-green)}
+    .today-hero h1{font-size:clamp(25px,3vw,34px);margin:0;color:var(--ab-ink)}
+    .today-hero p{color:var(--ab-muted);font-size:13px;margin:5px 0 0}
+    .today-date-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+    .today-date{border:1px solid var(--ab-line);background:var(--ab-surface);border-radius:13px;padding:10px 14px;color:var(--ab-muted);font-size:12px;font-weight:700;white-space:nowrap}
+    .start-today-btn{border:0;border-radius:13px;background:var(--ab-green);color:#fff;padding:11px 15px;font:inherit;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 7px 18px color-mix(in srgb,var(--ab-green) 18%,transparent);transition:transform .15s,filter .15s}
+    .start-today-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+    .start-today-btn:focus-visible{outline:3px solid var(--ab-blue);outline-offset:3px}
+    .summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+    .summary-card{display:flex;align-items:center;gap:13px;min-height:88px;padding:15px 17px;background:var(--ab-surface);border:1px solid var(--ab-line);border-radius:var(--plan-radius)}
+    .summary-icon{width:43px;height:43px;flex:none;border-radius:14px;background:var(--ab-blue-soft);color:var(--ab-blue);display:grid;place-items:center;font-size:20px}
+    .summary-card:nth-child(2) .summary-icon{background:var(--ab-green-soft);color:var(--ab-green)}
+    .summary-card:nth-child(3) .summary-icon{background:var(--ab-surface-2);color:var(--ab-muted)}
+    .summary-card small{display:block;color:var(--ab-muted);font-size:11px;font-weight:700}
+    .summary-card strong{display:block;color:var(--ab-ink);font:800 22px 'AB Display','AB Body',sans-serif;line-height:1.45}
+    .summary-card em{font-style:normal;font-size:11px;color:var(--ab-muted);font-weight:600}
+    .week-card,.panel{background:var(--ab-surface);border:1px solid var(--ab-line);border-radius:var(--plan-radius)}
+    .week-card{padding:16px 18px;margin-bottom:16px}
+    .section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+    .section-heading h2{font-size:16px;margin:0;color:var(--ab-ink)}
+    .section-heading p{font-size:11px;color:var(--ab-muted);margin:2px 0 0}
+    .week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+    .week-day{border:1px solid var(--ab-line);border-radius:14px;background:var(--ab-bg);color:var(--ab-ink);padding:10px 5px;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+    .week-day span{font-size:11px;color:var(--ab-muted);font-weight:700}
+    .week-day b{font-size:16px;font-weight:900}
+    .week-day small{font-size:9px;color:var(--ab-muted)}
+    .week-day:hover{border-color:var(--ab-blue);transform:translateY(-1px)}
+    .week-day.on{background:var(--ab-blue-soft);border-color:var(--ab-blue);color:var(--ab-blue)}
+    .week-day.on span,.week-day.on small{color:var(--ab-blue)}
+    .workspace{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.8fr);gap:16px;align-items:start}
+    .panel{padding:19px}
+    .panel-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+    .panel-top h2{font-size:17px;margin:0;color:var(--ab-ink)}
+    .panel-top p{font-size:11px;color:var(--ab-muted);margin:3px 0 0}
+    .tag{display:inline-flex;align-items:center;border-radius:999px;background:var(--ab-green-soft);color:var(--ab-green);font-size:10px;font-weight:800;padding:5px 10px;white-space:nowrap}
+    .sessions{display:grid;gap:9px}
+    .session{width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:13px;border:1px solid var(--ab-line);border-radius:15px;background:var(--ab-surface);color:var(--ab-ink);cursor:pointer;font:inherit;transition:border-color .15s,background .15s}
+    .session:hover{border-color:var(--ab-blue)}
+    .session.active{background:var(--ab-blue-soft);border-color:var(--ab-blue);box-shadow:inset -3px 0 0 var(--ab-blue)}
+    .session-mark{width:38px;height:38px;flex:none;border-radius:12px;background:var(--ab-surface-2);display:grid;place-items:center;color:var(--ab-muted);font-weight:900}
+    .session.active .session-mark{background:var(--ab-blue);color:white}
+    .session-info{min-width:0;flex:1}
+    .session-info strong{display:block;font-size:13px;color:var(--ab-ink)}
+    .session-info small{display:block;color:var(--ab-muted);font-size:10px;margin-top:3px}
+    .session-state{font-size:10px;font-weight:800;color:var(--ab-muted);white-space:nowrap}
+    .session-state.complete{color:var(--ab-green)}
+    .session-foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--ab-line);display:flex;justify-content:space-between;gap:10px;color:var(--ab-muted);font-size:11px}
+    .session-foot strong{color:var(--ab-ink)}
+    .focus-panel{position:sticky;top:82px}
+    .focus-subject{font-size:12px;color:var(--ab-muted);margin:0;text-align:center}
+    .focus-subject strong{display:block;color:var(--ab-ink);font:800 19px 'AB Display','AB Body',sans-serif;margin-top:3px}
+    .ring{--p:0%;width:min(230px,68vw);aspect-ratio:1;border-radius:50%;margin:17px auto 13px;display:grid;place-items:center;background:conic-gradient(var(--ab-green) var(--p),var(--ab-surface-2) 0);position:relative}
+    .ring:after{content:"";position:absolute;inset:9px;border:1px solid var(--ab-line);border-radius:50%;pointer-events:none}
+    .ring-core{width:calc(100% - 24px);height:calc(100% - 24px);border-radius:50%;background:var(--ab-surface);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;z-index:1}
+    .ring-core b{font:800 clamp(31px,4vw,39px) 'AB Display','AB Body',sans-serif;color:var(--ab-ink);direction:ltr;font-variant-numeric:tabular-nums;line-height:1.35}
+    .ring-core small{font-size:11px;color:var(--ab-muted)}
+    .timer-hint{min-height:22px;text-align:center;font-size:11px;color:var(--ab-muted);margin:0 0 10px}
+    .timer-actions{display:flex;gap:8px}
+    .timer-button{flex:1;border:0;border-radius:12px;background:var(--ab-green);color:#fff;padding:12px 14px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+    .timer-button:hover{filter:brightness(1.06)}
+    .timer-button:disabled{opacity:.45;cursor:not-allowed}
+    .timer-secondary{border:1px solid var(--ab-line);background:var(--ab-surface-2);color:var(--ab-ink);border-radius:12px;padding:0 14px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+    .focus-progress{height:7px;background:var(--ab-surface-2);border-radius:99px;overflow:hidden;margin-top:17px}
+    .focus-progress span{display:block;height:100%;width:0;background:var(--ab-green);border-radius:99px;transition:width .2s}
+    .focus-meta{display:flex;justify-content:space-between;gap:10px;margin-top:7px;color:var(--ab-muted);font-size:10px}
+    .settings-panel{margin-top:16px}
+    .settings-panel summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-size:13px;font-weight:800;color:var(--ab-ink)}
+    .settings-panel summary::-webkit-details-marker{display:none}
+    .settings-panel summary:after{content:"＋";color:var(--ab-blue);font-size:17px}
+    .settings-panel[open] summary:after{content:"−"}
+    .settings-content{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px;padding-top:14px;border-top:1px solid var(--ab-line)}
+    .settings-content label{display:grid;gap:6px;color:var(--ab-muted);font-size:11px;font-weight:800}
+    .settings-content select,.settings-content input{width:100%;min-width:0;padding:10px;border:1px solid var(--ab-line);border-radius:11px;background:var(--ab-bg);color:var(--ab-ink);font:inherit;font-size:12px}
+    .save-status{font-size:10px;color:var(--ab-muted);min-height:18px;margin:10px 0 0}
+    .duration-editor{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+    .duration-item{display:grid;gap:6px;padding:11px;border:1px solid var(--ab-line);border-radius:12px;background:var(--ab-bg)}
+    .duration-item span{font-size:11px;font-weight:800;color:var(--ab-ink)}
+    .duration-item select{width:100%;padding:9px;border:1px solid var(--ab-line);border-radius:9px;background:var(--ab-surface);color:var(--ab-ink);font:inherit;font-size:12px}
+    @media(max-width:650px){.duration-editor{grid-template-columns:1fr 1fr}}
+    @media(max-width:900px){.workspace{grid-template-columns:1fr}.focus-panel{position:static}.ring{width:205px}}
+    @media(max-width:650px){.today-shell{padding:19px 13px 42px}.today-hero{align-items:flex-start;flex-direction:column;gap:10px}.today-date{white-space:normal}.summary-grid{gap:8px}.summary-card{min-height:78px;padding:11px;gap:8px}.summary-icon{width:35px;height:35px;border-radius:11px;font-size:16px}.summary-card strong{font-size:18px}.summary-card small{font-size:10px}.summary-card em{font-size:9px}.week-card,.panel{padding:13px;border-radius:16px}.week-strip{gap:5px}.week-day{min-height:61px;padding:7px 2px;border-radius:11px}.week-day span{font-size:9px}.week-day b{font-size:14px}.week-day small{font-size:8px}.settings-content{grid-template-columns:1fr 1fr}.settings-content label:first-child{grid-column:1/-1}.session{padding:11px;gap:9px}.session-mark{width:34px;height:34px}.session-info strong{font-size:12px}.session-info small{font-size:9px}}
+    @media(max-width:370px){.summary-grid{grid-template-columns:1fr}.summary-card{min-height:66px}.week-strip{gap:3px}.week-day{min-height:57px}.week-day span{font-size:8px}}
+</style>
+<link rel="stylesheet" href="portal-background.css?v=20261228-admin-purple-v3">
+</head>
+<body>
+<main class="today-shell">
+  <header class="today-hero">
+    <div>
+      <div class="today-eyebrow">مساحة تنظيم المراجعة</div>
+      <h1>برنامجك الدراسي</h1>
+      <p>خطة يومية مرنة؛ اختر مدة كل مادة وتابع تقدّمك خطوة بخطوة.</p>
+    </div>
+    <div class="today-date-actions"><div class="today-date" id="todayDate">—</div><button class="start-today-btn" id="startToday" type="button">▶ ابدأ مراجعة اليوم</button></div>
+  </header>
+
+  <section class="panel" style="margin-bottom:16px;padding:16px">
+    <div class="panel-top" style="align-items:center"><div><h2>اختر نوع البرنامج</h2><p>يمكنك التبديل في أي وقت دون فقدان أي من البرنامجين.</p></div></div>
+    <div class="program-switch" role="group" aria-label="نوع البرنامج"><button type="button" id="siteMode" class="mode-btn active">برنامج الموقع</button><button type="button" id="customMode" class="mode-btn">البرنامج المخصص</button></div>
+    <section id="customEditor" hidden style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
+      <h3 style="margin:0 0 6px;font-size:14px">خصّص حصصك الأسبوعية</h3><p style="font-size:12px;color:var(--muted);margin:0 0 12px">اختر اليوم من شريط الأيام، ثم أضف المواد وحدد وقت البداية والمدة لكل حصة. يتكرر البرنامج كل أسبوع ويمكنك تعديله متى شئت.</p>
+      <div class="custom-form-grid">
+        <label>المادة<select id="customSubject"></select></label>
+        <label>وقت البداية<input type="time" id="customStart" value="08:00"></label>
+        <label>المدة<select id="customDuration"><option value="30">30 دقيقة</option><option value="45">45 دقيقة</option><option value="60" selected>ساعة</option><option value="90">ساعة ونصف</option><option value="120">ساعتان</option><option value="150">ساعتان ونصف</option><option value="180">3 ساعات</option><option value="240">4 ساعات</option></select></label>
+        <button type="button" id="addCustomSession" class="custom-add">+ إضافة الحصة</button>
+      </div>
+      <div id="customDayList" class="custom-day-list"></div>
+      <p id="customSaveStatus" class="save-status" aria-live="polite">يُحفظ برنامجك الخاص تلقائياً على هذا الجهاز.</p>
+    </section>
+  </section>
+  <style>
+    .program-switch{display:flex;gap:8px;flex-wrap:wrap}.mode-btn{border:1px solid var(--ab-line);background:var(--ab-surface-2);color:var(--ab-ink);border-radius:12px;padding:11px 18px;font:inherit;font-size:13px;font-weight:850;cursor:pointer}.mode-btn.active{background:var(--ab-green);border-color:var(--ab-green);color:#fff}.custom-form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;align-items:end}.custom-form-grid label{display:grid;gap:5px;font-size:11px;font-weight:800;color:var(--ab-muted)}.custom-form-grid input,.custom-form-grid select{width:100%;min-width:0;border:1px solid var(--ab-line);border-radius:10px;padding:10px;background:var(--ab-bg);color:var(--ab-ink);font:inherit;font-size:12px}.custom-add{border:0;border-radius:10px;padding:11px;background:var(--ab-green);color:#fff;font:inherit;font-size:12px;font-weight:900;cursor:pointer}.custom-day-list{display:grid;gap:7px;margin-top:12px}.custom-row{display:flex;align-items:center;gap:10px;border:1px solid var(--ab-line);border-radius:11px;padding:10px;background:var(--ab-surface)}.custom-row span{flex:1;font-size:12px;font-weight:800;color:var(--ab-ink)}.custom-row small{color:var(--ab-muted);font-size:11px}.custom-row button{border:1px solid var(--ab-line);background:var(--ab-surface-2);color:var(--ab-ink);border-radius:8px;padding:6px 9px;cursor:pointer}@media(max-width:650px){.custom-form-grid{grid-template-columns:1fr 1fr}.custom-form-grid label:first-child{grid-column:1/-1}}
+  </style>
+  <section class="summary-grid" aria-label="ملخص البرنامج">
+    <article class="summary-card"><div class="summary-icon">▦</div><div><small>حصص اليوم</small><strong>03 <em>حصص</em></strong></div></article>
+    <article class="summary-card"><div class="summary-icon">◷</div><div><small>الهدف اليومي</small><strong id="goalValue">03 <em>ساعات</em></strong></div></article>
+    <article class="summary-card"><div class="summary-icon">✓</div><div><small>وقت المراجعة المنجز</small><strong id="studiedValue">0 <em>دقيقة</em></strong></div></article>
+  </section>
+
+  <section class="week-card">
+    <div class="section-heading"><div><h2>أيام الأسبوع</h2><p>اختر اليوم لعرض حصصه ومتابعة إنجازك.</p></div><span class="tag" id="weekLabel">هذا الأسبوع</span></div>
+    <div class="week-strip" id="week"></div>
+  </section>
+
+  <section class="workspace" id="todayWorkspace">
+    <article class="panel">
+      <div class="panel-top"><div><h2>حصص المراجعة</h2><p id="selectedDayLabel">الحصص المقترحة لهذا اليوم</p></div><span class="tag" id="subjectsTag">3 مواد يومياً</span></div>
+      <div class="sessions" id="list"></div>
+      <div class="session-foot"><span>إجمالي وقت الدراسة</span><strong id="total">0 من 180 دقيقة</strong></div>
+    </article>
+
+    <aside class="panel focus-panel">
+      <div class="panel-top"><div><h2>مؤقّت التركيز</h2><p>ابدأ حصتك وركّز على مادة واحدة.</p></div><span class="tag" id="timerModeLabel">50 / 10</span></div>
+      <p class="focus-subject">الحصة المحددة<strong id="name">—</strong></p>
+      <div class="ring" id="ring"><div class="ring-core"><b id="clock">60:00</b><small>الوقت المتبقي</small></div></div>
+      <p class="timer-hint" id="hint">اختر حصة ثم اضغط على ابدأ.</p>
+      <div class="timer-actions"><button class="timer-button" id="go" type="button">ابدأ الحصة</button><button class="timer-secondary" id="resetTimer" type="button">إعادة</button></div>
+      <div class="focus-progress"><span id="progressBar"></span></div>
+      <div class="focus-meta"><span>تقدّم الحصة</span><strong id="progressText">0%</strong></div>
+      <p class="save-status" id="status" aria-live="polite">يُحفظ وقت الدراسة في حسابك عند الإيقاف.</p>
+    </aside>
+  </section>
+
+  <details class="panel settings-panel" id="settingsPanel">
+    <summary>إعدادات البرنامج اليومي</summary>
+    <div class="settings-content">
+      <label>الشعبة<select id="branch"><option value="sci">علوم تجريبية</option><option value="math">رياضيات</option><option value="tech">تقني رياضي</option><option value="economy">تسيير واقتصاد</option><option value="letters">آداب وفلسفة</option><option value="languages">لغات أجنبية</option></select></label>
+      <label>بداية الدراسة<input type="time" id="start" value="18:00"></label>
+      <label>نظام التركيز<select id="mode"><option value="25">25 دقيقة / راحة 5</option><option value="50">50 دقيقة / راحة 10</option><option value="60">60 دقيقة متواصلة</option></select></label>
+    </div>
+    <div class="duration-editor" id="durationEditor" aria-label="تحديد مدة كل مادة"></div>
+    <p class="save-status" id="durationStatus" aria-live="polite">اختر مدة كل مادة؛ تُحفظ اختياراتك تلقائياً على هذا الجهاز.</p>
+  </details>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="portal.js"></script>
+<script src="branch-subjects.js"></script>
+
+<script>
+(async()=>{
+'use strict';
+const branches=Object.fromEntries(Object.entries(window.AB_STREAMS).map(([id,cfg])=>[id,cfg.schedule]));
+const $=id=>document.getElementById(id);
+const db=window.supabase.createClient(window.ADAM_SUPABASE_URL,window.ADAM_SUPABASE_ANON_KEY);
+const session=(await db.auth.getSession()).data.session;
+const user=session?.user;
+if(!user){location.replace('index.html');return}
+const iso=d=>new Intl.DateTimeFormat('en-CA').format(d);
+const today=iso(new Date());
+const read=(k,fallback)=>{try{return JSON.parse(localStorage.getItem(`ab_${k}_${user.id}`))??fallback}catch{return fallback}};
+const write=(k,value)=>{try{localStorage.setItem(`ab_${k}_${user.id}`,JSON.stringify(value))}catch(e){console.warn('تعذر الحفظ المحلي',e)}};
+const spent=read('time_'+today,{});
+let programMode=read('program_mode','site');const customWeek=read('custom_week',{});
+const savedDurations=read('subject_durations',{});
+const durationOptions=[30,45,60,90,120,150,180,210,240];
+function customEntries(date=selectedDate){const day=new Date(date+'T12:00:00').getDay();return Array.isArray(customWeek[day])?customWeek[day]:[]}
+function durationFor(subject){if(programMode==='custom'){const entry=customEntries().find(x=>x.subject===subject);if(entry)return Number(entry.duration)*60}return Math.max(30,Math.min(240,Number(savedDurations[subject]||60)))*60}
+function totalPlanSeconds(plan=dailyPlan()){return plan.reduce((sum,subject)=>sum+durationFor(subject),0)}
+function renderDurationEditor(){
+  const subjects=Object.keys(branches[$('branch').value]);
+  $('durationEditor').innerHTML='<div style="grid-column:1/-1;font-size:12px;font-weight:900;color:var(--ab-ink)">مدة الدراسة لكل مادة</div>'+subjects.map(subject=>{
+    const value=Number(savedDurations[subject]||60);
+    return `<label class="duration-item"><span>${subject}</span><select data-duration-subject="${subject}" aria-label="مدة ${subject}">${durationOptions.map(m=>`<option value="${m}" ${m===value?'selected':''}>${m<60?m+' دقيقة':m%60===0?(m/60)+' '+(m===60?'ساعة':'ساعات'):(Math.floor(m/60)+' ساعة و '+(m%60)+' دقيقة')}</option>`).join('')}</select></label>`;
+  }).join('');
+}
+
+const profileBranch=await window.AB_GET_STUDENT_BRANCH(db,user);
+const chosenThirdLanguage=(()=>{try{return localStorage.getItem(`ab_third_language_${user.id}`)||''}catch{return ''}})();if(chosenThirdLanguage&&branches.languages){const entries=Object.entries(branches.languages);branches.languages={};entries.forEach(([name,coef])=>branches.languages[name==='اللغة الأجنبية الثالثة'?`اللغة ${chosenThirdLanguage}`:name]=coef)}
+let run=read('run',null),selectedDate=today,currentSubject=null,tickHandle=null;
+const savedPrefs=read('pref2',{}),validBranches=Object.keys(branches);
+const preferences={...savedPrefs,branch:profileBranch,start:savedPrefs.start||'18:00',mode:savedPrefs.mode||'50'};
+$('branch').value=preferences.branch;$('start').value=preferences.start;$('mode').value=preferences.mode;
+function renderCustomSubjectOptions(){const list=Object.keys(branches[$('branch').value]||{}),current=$('customSubject').value;$('customSubject').innerHTML=list.map(name=>`<option value="${name.replace(/"/g,'&quot;')}">${name}</option>`).join('');if(list.includes(current))$('customSubject').value=current;}
+const base=Date.parse(today),weekStart=base-new Date(base).getUTCDay()*864e5;
+const namesDays=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const pad=n=>String(n).padStart(2,'0');
+const formatDate=d=>new Intl.DateTimeFormat('ar-DZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d);
+const shortDate=d=>new Intl.DateTimeFormat('ar-DZ',{day:'numeric',month:'short'}).format(d);
+function dailyPlan(){
+  if(programMode==='custom')return customEntries().map(x=>x.subject);
+  const weights=branches[$('branch').value],subjects=Object.keys(weights),counts=Object.fromEntries(subjects.map(s=>[s,0]));
+  const totalWeight=subjects.reduce((sum,s)=>sum+weights[s],0);
+  let chosen=[];const days=Math.floor(Date.parse(selectedDate)/864e5)%60;
+  for(let d=0;d<=days;d++){
+    subjects.forEach(s=>counts[s]+=weights[s]);
+    chosen=[...subjects].sort((a,b)=>counts[b]-counts[a]).slice(0,3);
+    chosen.forEach(s=>counts[s]-=totalWeight/3);
+  }
+  return chosen;
+}
+function liveSeconds(){return run&&run.day===today?Math.max(0,Math.min((Date.now()-run.at)/1000,Number($('mode').value)*60)):0}
+function secondsFor(subject){return Math.min(durationFor(subject),(spent[subject]||0)+(run?.s===subject?liveSeconds():0))}
+function clockLabel(seconds){const left=Math.max(0,Math.ceil(seconds));return `${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`}
+function selectedWeekDates(){return Array.from({length:7},(_,i)=>new Date(weekStart+i*864e5))}
+function drawWeek(){
+  $('week').innerHTML=selectedWeekDates().map((d,i)=>{
+    const date=iso(d),isToday=date===today,isSelected=date===selectedDate;
+    return `<button type="button" class="week-day${isSelected?' on':''}" data-d="${date}" aria-pressed="${isSelected}"><span>${namesDays[i]}</span><b>${d.getDate()}</b><small>${isToday?'اليوم':shortDate(d)}</small></button>`;
+  }).join('');
+  $('weekLabel').textContent=`${shortDate(new Date(weekStart))} – ${shortDate(new Date(weekStart+6*864e5))}`;
+}
+function stopTimer(saveToCloud=true){
+  if(!run)return Promise.resolve();
+  const current=run;const target=current.day===today?spent:read('time_'+current.day,{});
+  target[current.s]=Math.min(durationFor(current.s),(target[current.s]||0)+Math.min((Date.now()-current.at)/1000,Number($('mode').value)*60));
+  write('time_'+current.day,target);if(current.day===today)Object.assign(spent,target);
+  run=null;write('run',null);
+  if(saveToCloud){
+    return db.from('study_time').upsert({user_id:user.id,day:current.day,subject:current.s,seconds:Math.round(target[current.s])})
+      .then(({error})=>{$('status').textContent=error?'حُفظ وقت الدراسة على هذا الجهاز فقط.':'تم حفظ وقت الدراسة في حسابك ✓';})
+      .catch(()=>{$('status').textContent='تعذر الاتصال؛ وقت الدراسة محفوظ على هذا الجهاز.';});
+  }
+  return Promise.resolve();
+}
+function drawSessions(){
+  const plan=dailyPlan();
+  if(!plan.includes(currentSubject))currentSubject=plan.includes(run?.s)?run.s:plan.find(s=>secondsFor(s)<durationFor(s))||plan[0];
+  $('list').innerHTML=plan.map((subject,index)=>{
+    const target=durationFor(subject);const done=selectedDate===today&&secondsFor(subject)>=target;
+    const active=subject===currentSubject;
+    const customEntry=programMode==='custom'?customEntries().find(x=>x.subject===subject):null;const begin=customEntry?.start||$('start').value||'18:00';const [hour,minute]=begin.split(':').map(Number);const start=programMode==='custom'?hour*60+minute:hour*60+minute+plan.slice(0,index).reduce((sum,prior)=>sum+durationFor(prior)/60+15,0);
+    const end=start+target/60;const time=m=>`${pad(Math.floor(m/60)%24)}:${pad(m%60)}`;
+    return `<button type="button" class="session${active?' active':''}" data-s="${subject}" aria-pressed="${active}"><span class="session-mark">${done?'✓':String(index+1).padStart(2,'0')}</span><span class="session-info"><strong>${subject}</strong><small>${time(start)} – ${time(end)}${index<plan.length-1?' • راحة 15 د':''}</small></span><span class="session-state${done?' complete':''}">${done?'مكتملة':target/60+' دقيقة'}</span></button>`;
+  }).join('');
+  const total=selectedDate===today?plan.reduce((sum,s)=>sum+secondsFor(s),0):0;
+  $('total').textContent=selectedDate===today?`${Math.floor(total/60)} من ${Math.round(totalPlanSeconds(plan)/60)} دقيقة`:`${plan.length} مواد • ${Math.round(totalPlanSeconds(plan)/60)} دقيقة`;
+  $('selectedDayLabel').textContent=selectedDate===today?'خطة اليوم ومتابعة إنجازك':formatDate(new Date(selectedDate+'T12:00:00'));
+}
+function tick(){
+  const todaySelected=selectedDate===today;const seconds=todaySelected&&currentSubject?secondsFor(currentSubject):0;const target=currentSubject?durationFor(currentSubject):3600;const remaining=Math.max(0,target-seconds);
+  $('name').textContent=currentSubject||'اختر مادة';$('clock').textContent=clockLabel(remaining);
+  const progress=target?Math.min(100,seconds/target*100):0;$('ring').style.setProperty('--p',`${progress}%`);
+  $('progressBar').style.width=`${progress}%`;$('progressText').textContent=`${Math.floor(progress)}%`;
+  $('go').disabled=!todaySelected||(!run&&seconds>=target);
+  $('go').textContent=run?.s===currentSubject?'إيقاف مؤقت':seconds?'استئناف الحصة':'ابدأ الحصة';
+  $('hint').textContent=!todaySelected?'يمكنك استعراض خطة أي يوم؛ المؤقّت متاح لليوم الحالي.':run?.s===currentSubject?'أنت في وضع التركيز. واصل التقدّم!':seconds>=target?'أتممت هذه الحصة، أحسنت!':seconds?'يمكنك متابعة ما تبقّى من الحصة.':'ابدأ عندما تكون مستعداً.';
+  const minutes=planMinutes();$('studiedValue').innerHTML=`${Math.floor(minutes)} <em>دقيقة</em>`;
+  const plannedMinutes=Math.round(totalPlanSeconds()/60);$('total').textContent=todaySelected?`${Math.floor(minutes)} من ${plannedMinutes} دقيقة`:`${dailyPlan().length} مواد • ${plannedMinutes} دقيقة`;
+  $('goalValue').innerHTML=`${(plannedMinutes/60).toFixed(plannedMinutes%60?1:0)} <em>ساعات</em>`;
+  if(run&&(secondsFor(run.s)>=durationFor(run.s)||liveSeconds()>=Number($('mode').value)*60)){
+    const completed=secondsFor(run.s)>=durationFor(run.s);stopTimer().then(()=>{drawSessions();tick();$('hint').textContent=completed?'أنهيت الحصة 👏 حان وقت الانتقال للمادة التالية.':'انتهى وقت التركيز؛ خذ استراحة قصيرة.';});
+  }
+}
+function planMinutes(){return selectedDate===today?dailyPlan().reduce((sum,s)=>sum+secondsFor(s),0)/60:0}
+function renderCustomDay(){
+ const day=new Date(selectedDate+'T12:00:00').getDay(),entries=customEntries();
+ $('customDayList').innerHTML=entries.length?entries.map((x,i)=>`<div class="custom-row"><span>${x.subject}</span><small>${x.start} • ${x.duration} دقيقة</small><button type="button" data-custom-remove="${i}">حذف</button></div>`).join(''):'<div class="empty">لم تضف حصصاً لهذا اليوم بعد.</div>';
+}
+function setProgramMode(mode){if(run)stopTimer();programMode=mode;write('program_mode',mode);$('siteMode').classList.toggle('active',mode==='site');$('customMode').classList.toggle('active',mode==='custom');$('customEditor').hidden=mode!=='custom';$('selectedDayLabel').textContent=mode==='custom'?'برنامجك الشخصي لهذا اليوم':'الحصص المقترحة لهذا اليوم';currentSubject=null;renderCustomDay();draw();}
+function draw(){
+  $('todayDate').textContent=formatDate(new Date());drawWeek();drawSessions();tick();renderCustomDay();
+  $('timerModeLabel').textContent=$('mode').value==='60'?'60 دقيقة':`${$('mode').value} / ${$('mode').value==='25'?'5':'10'}`;
+}
+$('week').addEventListener('click',e=>{const button=e.target.closest('[data-d]');if(!button)return;selectedDate=button.dataset.d;currentSubject=null;draw();});
+$('startToday').addEventListener('click',async()=>{
+  selectedDate=today;
+  const plan=dailyPlan();
+  if(!plan.length){
+    currentSubject=null;draw();
+    $('status').textContent='لا توجد حصص لليوم بعد. أضف حصص اليوم من البرنامج المخصص أولاً.';
+    if(programMode==='custom')$('customEditor').hidden=false;
+    (programMode==='custom'?$('customEditor'):$('todayWorkspace')).scrollIntoView({behavior:'smooth',block:'start'});
+    return;
+  }
+  const nextSubject=(run?.day===today&&plan.includes(run.s))?run.s:plan.find(subject=>secondsFor(subject)<durationFor(subject));
+  currentSubject=nextSubject||plan[0];
+  draw();
+  if(run&&run.s!==currentSubject)await stopTimer();
+  if(!run&&nextSubject){
+    run={s:currentSubject,day:today,at:Date.now()};
+    write('run',run);
+    $('status').textContent=`بدأت مراجعة ${currentSubject}؛ ركّز وواصل تقدّمك.`;
+  }else if(!nextSubject){
+    $('status').textContent='أحسنت! أكملت جميع حصص المراجعة المقررة لهذا اليوم.';
+  }else{
+    $('status').textContent=`أنت تراجع ${currentSubject} الآن. يمكنك متابعة حصتك.`;
+  }
+  drawSessions();tick();
+  $('todayWorkspace').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('siteMode').addEventListener('click',()=>setProgramMode('site'));
+$('customMode').addEventListener('click',()=>setProgramMode('custom'));
+$('addCustomSession').addEventListener('click',()=>{const day=new Date(selectedDate+'T12:00:00').getDay();const entry={subject:$('customSubject').value,start:$('customStart').value,duration:Number($('customDuration').value)};if(!entry.start||!entry.duration)return;customWeek[day]=Array.isArray(customWeek[day])?customWeek[day]:[];if(customWeek[day].some(x=>x.subject===entry.subject)){const idx=customWeek[day].findIndex(x=>x.subject===entry.subject);customWeek[day][idx]=entry}else customWeek[day].push(entry);customWeek[day].sort((a,b)=>a.start.localeCompare(b.start));write('custom_week',customWeek);$('customSaveStatus').textContent='تم حفظ حصتك في برنامجك الخاص ✓';setProgramMode('custom');});
+$('customDayList').addEventListener('click',e=>{const b=e.target.closest('[data-custom-remove]');if(!b)return;const day=new Date(selectedDate+'T12:00:00').getDay();customWeek[day].splice(Number(b.dataset.customRemove),1);write('custom_week',customWeek);renderCustomDay();drawSessions();tick();$('customSaveStatus').textContent='تم تحديث برنامجك الخاص ✓';});
+$('list').addEventListener('click',e=>{const button=e.target.closest('[data-s]');if(!button)return;const next=button.dataset.s;if(run&&run.s!==next)stopTimer();currentSubject=next;$('hint').textContent='';drawSessions();tick();});
+$('go').addEventListener('click',async()=>{
+  if(selectedDate!==today)return;
+  if(run?.s===currentSubject){await stopTimer();drawSessions();tick();return;}
+  if(run)await stopTimer();
+  if(secondsFor(currentSubject)>=durationFor(currentSubject))return;
+  run={s:currentSubject,day:today,at:Date.now()};write('run',run);drawSessions();tick();
+});
+$('resetTimer').addEventListener('click',async()=>{
+  if(run?.s===currentSubject)await stopTimer(false);
+  if(currentSubject){spent[currentSubject]=0;try{await db.from('study_time').upsert({user_id:user.id,day:today,subject:currentSubject,seconds:0});}catch(e){console.warn('تعذر تحديث العدّاد في الحساب',e)}}
+  write('time_'+today,spent);$('status').textContent='تمت إعادة عدّاد هذه الحصة.';$('hint').textContent='يمكنك بدء الحصة من جديد.';drawSessions();tick();
+});
+['branch','start','mode'].forEach(id=>$(id).addEventListener('change',()=>{
+  write('pref2',{branch:$('branch').value,start:$('start').value,mode:$('mode').value});
+  if(run)stopTimer();currentSubject=null;if(id==='branch'){renderDurationEditor();renderCustomSubjectOptions();}draw();
+}));
+$('durationEditor').addEventListener('change',e=>{const select=e.target.closest('[data-duration-subject]');if(!select)return;savedDurations[select.dataset.durationSubject]=Number(select.value);write('subject_durations',savedDurations);$('durationStatus').textContent='تم حفظ مدة المادة بنجاح ✓';draw();});
+
+// استرجاع وقت الدراسة من قاعدة البيانات، مع الاحتفاظ بالبيانات المحلية عند تعذر الاتصال.
+try{
+  const {data,error}=await db.from('study_time').select('subject,seconds').eq('user_id',user.id).eq('day',today);
+  if(!error)data?.forEach(record=>{spent[record.subject]=Math.max(spent[record.subject]||0,record.seconds||0)});
+  write('time_'+today,spent);
+}catch(e){console.warn('تعذر تحميل ملخص وقت الدراسة',e)}
+if(run&&run.day!==today){run=null;write('run',null)}
+renderDurationEditor();renderCustomSubjectOptions();$('siteMode').classList.toggle('active',programMode==='site');$('customMode').classList.toggle('active',programMode==='custom');$('customEditor').hidden=programMode!=='custom';draw();tickHandle=setInterval(tick,1000);
+window.addEventListener('beforeunload',()=>{if(tickHandle)clearInterval(tickHandle)});
+db.auth.onAuthStateChange((_event,nextSession)=>{if(!nextSession)location.replace('index.html')});
+})().catch(error=>{console.error(error);document.querySelector('.today-shell').innerHTML='<section class="panel"><h2>تعذر تحميل البرنامج</h2><p>تحقق من اتصالك بالإنترنت وإعدادات تسجيل الدخول، ثم أعد تحميل الصفحة.</p></section>'});
+</script>
+<script src="whatsapp.js" defer></script>
+</body>
+</html>
